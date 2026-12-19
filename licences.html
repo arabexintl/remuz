@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licences · ReMuz</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<style>.lic{padding-top:40px;padding-bottom:64px} .lic h1{font-size:32px;max-width:none;margin-bottom:12px} .lic p{color:var(--muted);max-width:42em}
+.lic table{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px} .lic td{border-top:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
+.lic tr:first-child td{border-top:0} .scroll{overflow-x:auto}</style></head>
+<body><main class="wrap lic">
+<p><a href="./">← ReMuz</a></p>
+<h1>Licences</h1>
+<p>ReMuz is free software by Arabex International, released under the MIT licence. It is built on the open-source work below, used under each project's own licence.</p>
+<div class="scroll"><table><tbody>
+<tr><td><b>Component</b></td><td><b>Location</b></td><td><b>Used for</b></td><td><b>Licence</b></td></tr>
+<tr><td><a href="https://github.com/facebookresearch/demucs" rel="noopener">Demucs / HTDemucs</a> by Meta AI Research</td><td>AI model, downloaded on first use</td><td>Separating voice from music</td><td>MIT</td></tr>
+<tr><td><a href="https://huggingface.co/Ghilda/htdemucs-onnx" rel="noopener">htdemucs-onnx</a> (ONNX conversion of the official weights), packed to 8-bit by tools/make_model.py</td><td>model/</td><td>Running Demucs in browsers</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/microsoft/onnxruntime" rel="noopener">ONNX Runtime Web</a> by Microsoft</td><td>vendor/ort*</td><td>Running the AI model (WebGPU / WebAssembly)</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/Vanilagy/mediabunny" rel="noopener">Mediabunny</a></td><td>vendor/mediabunny.min.mjs</td><td>Reading and writing MP4, WebM, MP3, WAV</td><td>MPL-2.0</td></tr>
+<tr><td><a href="https://github.com/Vanilagy/mediabunny" rel="noopener">@mediabunny/aac-encoder</a> (contains FFmpeg's AAC encoder)</td><td>vendor/mediabunny-aac-encoder*</td><td>AAC audio where the browser lacks it</td><td>MPL-2.0 (encoder: LGPL-2.1+)</td></tr>
+<tr><td><a href="https://github.com/IBM/plex" rel="noopener">IBM Plex Sans, IBM Plex Sans Arabic</a>, <a href="https://github.com/notofonts/malayalam" rel="noopener">Noto Sans Malayalam</a> (via Fontsource)</td><td>fonts/</td><td>Text in English, Arabic and Malayalam</td><td>SIL Open Font License 1.1 (fonts/OFL.txt)</td></tr>
+<tr><td><a href="https://github.com/Vanilagy/mediabunny" rel="noopener">@mediabunny/mp3-encoder</a> (contains LAME)</td><td>vendor/mediabunny-mp3-encoder*</td><td>MP3 output</td><td>MPL-2.0 (LAME: LGPL-2.0+)</td></tr>
+</tbody></table></div>
+<p style="margin-top:24px">The full licence texts are available from each project's own website, linked above.</p>
+</main></body></html>
