@@ -8,13 +8,14 @@ import { spec, ispec, segmentWeight, SEGMENT, FREQS, FRAMES } from './dsp.js';
 const OVERLAP = 0.25;
 const VOCALS = 3;                       // source order: drums, bass, other, vocals
 
-export async function createSession(ort, modelBytes, providers) {
+export async function createSession(ort, modelBytes, providers, extra = {}) {
   let lastError;
   for (const ep of providers) {
     try {
       const session = await ort.InferenceSession.create(modelBytes, {
         executionProviders: [ep],
         graphOptimizationLevel: 'all',
+        ...extra,
       });
       return { session, provider: ep };
     } catch (e) {

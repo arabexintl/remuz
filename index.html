@@ -4,72 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReMuz · Remove the Music</title>
-<meta name="description" content="Free, private tool that removes background music from your videos and audio and keeps the voice. Runs entirely in your browser: nothing is uploaded.">
-<meta name="theme-color" content="#5b3fd6">
+<meta name="description" content="Free tool that removes background music from lectures, talks and your own videos, and keeps the voice. Runs in your browser: your files are never uploaded.">
+<meta name="theme-color" content="#0e6b5d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./" aria-label="ReMuz home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 13v6M12 9v14M16 12v8M20 7v18M24 13v6"/></svg>
+      <span class="brand-text"><span class="name">ReMuz</span><span class="slogan">Remove the Music</span></span>
+    </a>
+    <nav class="langs" aria-label="Language">
+      <button data-lang="en" lang="en">English</button>
+      <button data-lang="ml" lang="ml">മലയാളം</button>
+      <button data-lang="ar" lang="ar">العربية</button>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <header>
-    <div class="logo" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
-        <path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <h1 data-t="h1"></h1>
+      <p class="lede" data-t="lede"></p>
+      <ul class="facts">
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span data-t="fact1"></span></li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span data-t="fact2"></span></li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span data-t="fact3"></span></li>
+      </ul>
     </div>
-    <div><h1>ReMuz</h1><div class="slogan">Remove the Music</div></div>
-    <div class="langs" role="group" aria-label="Language">
-      <button data-lang="en">English</button>
-      <button data-lang="ml">മലയാളം</button>
-      <button data-lang="ar">العربية</button>
-    </div>
-  </header>
-  <p class="sub" data-t="tagline"></p>
 
-  <section class="card">
-    <div class="options">
-      <div>
-        <label for="format" data-t="format"></label>
-        <select id="format">
-          <option value="mp3">MP3</option>
-          <option value="m4a">M4A</option>
-          <option value="wav">WAV</option>
-        </select>
+    <div class="tool" id="tool">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="dropHint">
+        <svg class="wave" id="wave" viewBox="0 0 480 96" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="drop-title" data-t="drop"></p>
+        <p class="drop-hint" id="dropHint" data-t="drop_sub"></p>
+        <span class="btn primary" data-t="choose"></span>
       </div>
-      <div class="engine">
-        <label data-t="engine"></label>
-        <div id="engineInfo" class="engine-info" data-t="engine_unknown"></div>
+      <input type="file" id="file" accept="video/*,audio/*,.mkv,.opus,.ogg,.aac,.flac,.m4a" multiple hidden>
+      <div class="tool-foot">
+        <label class="fmt"><span data-t="format"></span>
+          <select id="format">
+            <option value="mp3">MP3</option>
+            <option value="m4a">M4A</option>
+            <option value="wav">WAV</option>
+          </select>
+        </label>
+        <span class="engine hidden" id="engineInfo"></span>
       </div>
+      <p class="warn hidden" id="unsupported" data-t="unsupported_browser"></p>
+      <div class="list-head hidden" id="listHead">
+        <h2 data-t="files"></h2>
+        <button class="link" id="clear" data-t="clear"></button>
+      </div>
+      <div id="list"></div>
     </div>
-    <div class="drop" id="drop" tabindex="0" role="button">
-      <strong data-t="drop"></strong>
-      <span data-t="drop_sub"></span>
-    </div>
-    <input type="file" id="file" accept="video/*,audio/*,.mkv,.opus,.ogg,.aac,.flac,.m4a" multiple hidden>
-    <p class="note"><span class="lock" aria-hidden="true">🔒</span> <span data-t="private"></span></p>
-    <p class="warn hidden" id="unsupported" data-t="unsupported_browser"></p>
   </section>
 
-  <section class="card">
-    <div class="qhead">
-      <h2 data-t="files"></h2>
-      <button class="link" id="clear" data-t="clear"></button>
+  <section class="steps wrap" aria-labelledby="howTitle">
+    <h2 id="howTitle" data-t="how"></h2>
+    <ol>
+      <li><h3 data-t="s1"></h3><p data-t="s1d"></p></li>
+      <li><h3 data-t="s2"></h3><p data-t="s2d"></p></li>
+      <li><h3 data-t="s3"></h3><p data-t="s3d"></p></li>
+    </ol>
+  </section>
+
+  <section class="faq wrap" aria-labelledby="faqTitle">
+    <h2 id="faqTitle" data-t="faq"></h2>
+    <div class="faq-grid">
+      <details><summary data-t="faq1_q"></summary><p data-t="faq1_a"></p></details>
+      <details><summary data-t="faq2_q"></summary><p data-t="faq2_a"></p></details>
+      <details><summary data-t="faq3_q"></summary><p data-t="faq3_a"></p></details>
+      <details><summary data-t="faq4_q"></summary><p data-t="faq4_a"></p></details>
     </div>
-    <div id="list"></div>
-    <p class="empty" id="empty" data-t="empty"></p>
   </section>
-
-  <section class="card faq">
-    <details><summary data-t="faq1_q"></summary><p data-t="faq1_a"></p></details>
-    <details><summary data-t="faq2_q"></summary><p data-t="faq2_a"></p></details>
-    <details><summary data-t="faq3_q"></summary><p data-t="faq3_a"></p></details>
-    <details><summary data-t="faq4_q"></summary><p data-t="faq4_a"></p></details>
-  </section>
-
-  <footer>ReMuz Web 1.0 · <span data-t="footer"></span> ·
-    <a href="https://github.com/facebookresearch/demucs" rel="noopener" data-t="credits"></a></footer>
 </main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p data-t="footer"></p>
+    <p class="foot-links">
+      <a href="https://github.com/arabexintl/remuz" rel="noopener" data-t="source"></a>
+      <a href="https://github.com/facebookresearch/demucs" rel="noopener" data-t="credits"></a>
+      <button class="link" id="deleteModel" data-t="delete_model"></button>
+    </p>
+    <p class="foot-note hidden" id="deleted" role="status"></p>
+  </div>
+</footer>
+
+<dialog id="consent" aria-labelledby="consentTitle">
+  <h2 id="consentTitle" data-t="consent_title"></h2>
+  <p id="consentText"></p>
+  <p class="muted" data-t="consent_wifi"></p>
+  <div class="dialog-actions">
+    <button class="btn" id="consentNo" data-t="consent_no"></button>
+    <button class="btn primary" id="consentYes"></button>
+  </div>
+</dialog>
+
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

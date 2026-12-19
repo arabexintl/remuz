@@ -30,6 +30,17 @@ class UserError extends Error { constructor(code, detail = '') { super(detail ||
 
 self.onmessage = async ({ data }) => {
   if (data.type === 'cancel') { cancelled = true; return; }
+  if (data.type === 'status') {
+    try { post({ type: 'status', missing: await missingBytes() }); }
+    catch { post({ type: 'status', missing: null }); }
+    return;
+  }
+  if (data.type === 'delete') {
+    model = null;
+    try { await caches.delete(MODEL.cache); } catch { /* ignore */ }
+    post({ type: 'deleted' });
+    return;
+  }
   if (data.type === 'job') {
     cancelled = false;
     forceCpu = !!data.forceCpu;
@@ -44,26 +55,64 @@ self.onmessage = async ({ data }) => {
 };
 
 // ------------------------------------------------------------------ model
-// The model (~170 MB) is downloaded in 8 MB pieces, a few at a time. A piece that
-// fails is retried automatically, and every finished piece is saved in the browser,
-// so an interrupted download (mobile data, weak Wi-Fi) continues where it stopped.
-const PART = 8 * 1024 * 1024;
+// Downloads (once) the 8-bit model pieces and the compressed AI runtime, a few at a
+// time with automatic retries. Every finished piece is saved in the browser, so an
+// interrupted download continues where it stopped, and later visits need no data.
 const PARALLEL = 3;
 const RETRIES = 6;
-
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const partKey = (i) => `${MODEL.url}?part=${i}`;
+const hex = async (buf) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-async function fetchPart(i, start, end) {
+async function openCache() {
+  try {
+    if (!('caches' in self)) return null;
+    for (const old of await caches.keys()) if (old.startsWith('remuz-model-') && old !== MODEL.cache) await caches.delete(old);
+    return await caches.open(MODEL.cache);
+  } catch { return null; }
+}
+
+async function getManifest(cache) {
+  const url = MODEL.base + 'manifest.json';
+  try {
+    const r = await fetch(url, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const text = await r.text();
+    try { await cache?.put(url, new Response(text)); } catch { /* ignore */ }
+    return JSON.parse(text);
+  } catch (e) {
+    const saved = await cache?.match(url);
+    if (saved) return JSON.parse(await saved.text());
+    throw new UserError('model_download', String(e?.message || e));
+  }
+}
+
+/** The files the AI needs: [{url, size, sha256?}] */
+function needed(manifest) {
+  return [
+    { url: MODEL.runtime, size: MODEL.runtimeSize },
+    { url: MODEL.base + manifest.graph.file, size: manifest.graph.size, sha256: manifest.graph.sha256 },
+    ...manifest.parts.map((p) => ({ url: MODEL.base + p.file, size: p.size, sha256: p.sha256 })),
+  ];
+}
+
+/** How many bytes still have to be downloaded (0 when everything is saved). */
+async function missingBytes() {
+  const cache = await openCache();
+  const manifest = await getManifest(cache);
+  let missing = 0;
+  for (const f of needed(manifest)) if (!(cache && await cache.match(f.url))) missing += f.size;
+  return missing;
+}
+
+async function fetchFile(f) {
   let lastError;
   for (let attempt = 0; attempt < RETRIES; attempt++) {
     if (cancelled) throw new UserError('cancelled');
     try {
-      const r = await fetch(MODEL.url, { mode: 'cors', cache: 'no-store', headers: { Range: `bytes=${start}-${end - 1}` } });
-      if (r.status !== 206 && r.status !== 200) throw new Error(`HTTP ${r.status}`);
-      let buf = new Uint8Array(await r.arrayBuffer());
-      if (r.status === 200) buf = buf.subarray(start, end);      // server ignored the range
-      if (buf.length !== end - start) throw new Error(`short piece ${buf.length}/${end - start}`);
+      const r = await fetch(f.url, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const buf = new Uint8Array(await r.arrayBuffer());
+      if (f.sha256 && (await hex(buf)) !== f.sha256) throw new Error('checksum mismatch');
       return buf;
     } catch (e) {
       lastError = e;
@@ -73,59 +122,76 @@ async function fetchPart(i, start, end) {
   throw new UserError('model_download', String(lastError?.message || lastError));
 }
 
-async function downloadModel(id, cache) {
-  const total = MODEL.size;
-  const count = Math.ceil(total / PART);
-  const bytes = new Uint8Array(total);
+async function gunzip(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function downloadAll(id, cache, files) {
+  const total = files.reduce((a, f) => a + f.size, 0);
   let got = 0, next = 0;
-  const report = () => post({ type: 'progress', id, stage: 'model', progress: Math.min(99, Math.floor((got / total) * 100)) });
+  const out = new Array(files.length);
+  const report = () => post({ type: 'progress', id, stage: 'model', progress: Math.min(99, Math.floor((got / total) * 100)),
+    mb: [Math.round(got / 1e6), Math.round(total / 1e6)] });
   const work = async () => {
-    while (next < count) {
-      const i = next++;
-      const start = i * PART, end = Math.min(total, start + PART);
-      const saved = cache ? await cache.match(partKey(i)) : null;
-      let piece = saved ? new Uint8Array(await saved.arrayBuffer()) : null;
-      if (!piece || piece.length !== end - start) {
-        piece = await fetchPart(i, start, end);
-        try { await cache?.put(partKey(i), new Response(piece)); } catch { /* storage full: still works, just not offline */ }
+    while (next < files.length) {
+      const i = next++, f = files[i];
+      const saved = cache ? await cache.match(f.url) : null;
+      let buf = saved ? new Uint8Array(await saved.arrayBuffer()) : null;
+      if (!buf || buf.length !== f.size) {
+        buf = await fetchFile(f);
+        try { await cache?.put(f.url, new Response(buf)); } catch { /* storage full: still works, just not offline */ }
       }
-      bytes.set(piece, start);
-      got += piece.length;
+      out[i] = buf;
+      got += f.size;
       report();
     }
   };
   report();
   await Promise.all(Array.from({ length: PARALLEL }, work));
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
-  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  if (hex !== MODEL.sha256) {
-    if (cache) for (let i = 0; i < count; i++) await cache.delete(partKey(i));   // start clean next time
-    throw new UserError('model_corrupt', hex.slice(0, 12));
+  return out;
+}
+
+/** Rebuilds the float32 weights from int8 values and per-channel scales. */
+function rebuildWeights(manifest, pieces) {
+  const blob = new Uint8Array(manifest.blob_size);
+  let at = 0;
+  for (const p of pieces) { blob.set(p, at); at += p.length; }
+  const fp32 = new Float32Array(manifest.fp32_size / 4);
+  for (const t of manifest.tensors) {
+    const q = new Int8Array(blob.buffer, t.q, t.rows * t.cols);
+    const s = new Float32Array(blob.buffer, t.s, t.rows);
+    const o = t.offset / 4;
+    for (let r = 0; r < t.rows; r++) {
+      const scale = s[r], base = r * t.cols;
+      for (let c = 0; c < t.cols; c++) fp32[o + base + c] = q[base + c] * scale;
+    }
   }
-  return bytes;
+  return new Uint8Array(fp32.buffer);
 }
 
 async function loadModel(id) {
   if (model) return model;
   post({ type: 'progress', id, stage: 'model', progress: 0 });
-  let cache = null;
+  const cache = await openCache();
+  let manifest, files;
   try {
-    if ('caches' in self) {
-      cache = await caches.open(MODEL.cache);
-      for (const old of await caches.keys()) if (old.startsWith('remuz-model-') && old !== MODEL.cache) await caches.delete(old);
-    }
-  } catch { cache = null; }
-  let bytes;
-  try {
-    bytes = await downloadModel(id, cache);
+    manifest = await getManifest(cache);
+    files = await downloadAll(id, cache, needed(manifest));
   } catch (e) {
     if (e instanceof UserError) throw e;
     throw new UserError('model_download', String(e?.message || e));
   }
   post({ type: 'progress', id, stage: 'model', progress: 100 });
-  const providers = (await hasRealGpu()) ? ['webgpu', 'wasm'] : ['wasm'];
   try {
-    model = await createSession(ort, bytes, providers);
+    const [runtimeGz, graphGz, ...parts] = files;
+    ort.env.wasm.wasmBinary = (await gunzip(runtimeGz)).buffer;
+    const graph = await gunzip(graphGz);
+    const pieces = [];
+    for (const p of parts) pieces.push(await gunzip(p));
+    const weights = rebuildWeights(manifest, pieces);
+    const providers = (await hasRealGpu()) ? ['webgpu', 'wasm'] : ['wasm'];
+    model = await createSession(ort, graph, providers, { externalData: [{ path: manifest.weights_file, data: weights }] });
   } catch (e) {
     throw new UserError(/memory|alloc/i.test(String(e?.message || e)) ? 'memory' : 'failed', String(e?.message || e).slice(0, 200));
   }

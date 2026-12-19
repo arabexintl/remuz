@@ -2,7 +2,7 @@
 
 **Remove background music from videos and audio, and keep the voice.**
 
-### ▶ Use it now: **https://arabexintl.github.io/remuz/**
+### ▶ Use it now: **https://arabexinternational.com/remuz/**
 
 ReMuz comes in two editions, both free and open source:
 
@@ -31,7 +31,7 @@ English · മലയാളം · العربية
 ## How private is it?
 
 - The site is only static files. Processing happens in the visitor's browser, using WebGPU on the graphics card or WebAssembly on the processor.
-- The AI model (about 170 MB) downloads once from Hugging Face. Before it's used, its SHA-256 checksum is verified, and then it's kept in the browser's cache.
+- Visiting the page uses about 0.2 MB. The first time someone actually cleans a file, ReMuz **asks first**, then downloads its AI once: about 45 MB (an 8-bit copy of the model plus the compressed AI runtime). The download comes in pieces, each one checked with SHA-256 and saved on the device, so an interrupted download continues where it stopped. After that, ReMuz works offline and uses no more data. Visitors can delete the saved AI at the bottom of the page.
 - There's no analytics or tracking code. Like every website, your host keeps standard access logs (IP addresses, pages requested). They never contain anyone's files.
 
 ## Publish your own copy for free (pick one)
@@ -84,10 +84,14 @@ In the parts with no speech, the music is cut by about 50 dB (effectively silent
 | `js/engine.js` | Feeds the model 7.8-second pieces and blends them, exactly like Demucs `apply_model` |
 | `js/dsp.js` | Demucs' spectrogram maths in JavaScript (checked against PyTorch to within 1e-6) |
 | `js/resample.js` | Converts 48 kHz (and other rates) to the model's 44.1 kHz |
-| `js/config.js` | Which AI model to download, with its checksum |
+| `js/config.js` | Where the AI model and runtime are served from |
+| `model/` | The AI model: 8-bit weights in gzipped pieces + `manifest.json` (built by `tools/make_model.py`) |
+| `tests/` | End-to-end browser test: `bash tests/run.sh` |
 | `sw.js` | Offline support and multi-threading |
 
-To serve the model from your own place (recommended for a long-lived public site), upload `htdemucs.onnx` to your own Hugging Face repository and change the address in `js/config.js`.
+The model is served from the site itself, so ReMuz doesn't depend on any other website. Its weights are stored as 8-bit numbers with one scale per channel and are turned back into 32-bit numbers in the browser. Compared with the original 174 MB model, voice quality changes by at most 0.13 dB, which is inaudible. To rebuild it: `python tools/make_model.py htdemucs.onnx` (source: [Ghilda/htdemucs-onnx](https://huggingface.co/Ghilda/htdemucs-onnx)).
+
+GitHub Pages allows about 100 GB of traffic a month, which is roughly 2,000 first-time users a month; returning users cost almost nothing. If ReMuz grows beyond that, move the `model/` folder to a bigger host and change `js/config.js`.
 
 ## Licence
 

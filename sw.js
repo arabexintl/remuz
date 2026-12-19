@@ -4,15 +4,12 @@
 //    multi-threaded WebAssembly, so the AI runs several times faster on the CPU.
 //    (Free static hosts such as GitHub Pages can't set these headers themselves.)
 
-const VERSION = 'remuz-web-1.0.4';
-const SHELL = [
-  './', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
-  'js/app.js', 'js/worker.js', 'js/engine.js', 'js/dsp.js', 'js/resample.js', 'js/config.js',
-  'vendor/ort.webgpu.bundle.min.mjs', 'vendor/ort-wasm-simd-threaded.asyncify.mjs',
-  'vendor/ort-wasm-simd-threaded.asyncify.wasm', 'vendor/mediabunny.min.mjs',
-  'vendor/mediabunny-aac-encoder.min.mjs', 'vendor/mediabunny-aac-encoder.worker.js',
-  'vendor/mediabunny-mp3-encoder.min.mjs', 'vendor/mediabunny-mp3-encoder.worker.js',
-];
+const VERSION = 'remuz-web-1.1.0';
+// Only the small page itself is stored when someone visits. Everything else is
+// stored the first time it is actually used, so a visit costs very little data.
+const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'js/app.js'];
+// The AI (model pieces + runtime) is downloaded and stored by the worker itself.
+const AI_FILES = /\/model\/|\.wasm\.gz$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -38,7 +35,8 @@ function isolate(response) {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // the model download goes straight to the network
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (AI_FILES.test(url.pathname)) return;     // stored once by the worker, not twice
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
     const cached = await cache.match(req, { ignoreSearch: true });
