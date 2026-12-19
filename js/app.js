@@ -133,7 +133,16 @@ const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.en[k] ?? k; return type
 // ---------------------------------------------------------------- service worker
 // Works offline and enables multi-threading (cross-origin isolation).
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("sw.js").then(() => {
+  // When a new version of ReMuz installs, show it right away (unless a file is being processed)
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading || running || jobs.length) return;
+    reloading = true;
+    sessionStorage.setItem("remuz_reloaded", "1");
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+    reg.update().catch(() => {});
     if (!window.crossOriginIsolated && !sessionStorage.getItem("remuz_reloaded")) {
       navigator.serviceWorker.ready.then(() => {
         // The security headers only apply to pages loaded through the service

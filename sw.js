@@ -4,7 +4,7 @@
 //    multi-threaded WebAssembly, so the AI runs several times faster on the CPU.
 //    (Free static hosts such as GitHub Pages can't set these headers themselves.)
 
-const VERSION = 'remuz-web-1.1.3';
+const VERSION = 'remuz-web-1.1.4';
 // Only the small page itself is stored when someone visits. Everything else is
 // stored the first time it is actually used, so a visit costs very little data.
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'js/app.js'];
@@ -12,7 +12,10 @@ const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.sv
 const AI_FILES = /\/model\/|\.wasm\.gz$/;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's own HTTP cache, so an update never stores old files
+  event.waitUntil(caches.open(VERSION)
+    .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -32,6 +35,8 @@ function isolate(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+// Newest file first (a quick check with the server; unchanged files cost almost
+// nothing), the saved copy only when offline or when the network is very slow.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -39,17 +44,20 @@ self.addEventListener('fetch', (event) => {
   if (AI_FILES.test(url.pathname)) return;     // stored once by the worker, not twice
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const cached = await cache.match(req, { ignoreSearch: true });
-    if (cached) return isolate(cached);
+    const saved = () => cache.match(req, { ignoreSearch: true })
+      .then((r) => r || (req.mode === 'navigate' ? cache.match('index.html') : undefined));
+    const network = fetch(req.url, { cache: 'no-cache' }).then((fresh) => {
+      if (fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
+      return fresh;
+    });
     try {
-      const fresh = await fetch(req);
-      if (fresh.ok) cache.put(req, fresh.clone());
-      return isolate(fresh);
+      // Wait up to 5 s for the network; if a saved copy exists, use it after that
+      const slow = new Promise((resolve) => setTimeout(resolve, 5000)).then(saved);
+      const first = await Promise.race([network, slow.then((r) => r || network)]);
+      return isolate(first);
     } catch (e) {
-      if (req.mode === 'navigate') {
-        const shell = await cache.match('index.html');
-        if (shell) return isolate(shell);
-      }
+      const r = await saved();
+      if (r) return isolate(r);
       throw e;
     }
   })());
