@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReMuz · Remove the Music</title>
 <meta name="description" content="Free tool that removes background music from lectures, talks and your own videos, and keeps the voice. Runs in your browser: your files are never uploaded.">
-<meta name="theme-color" content="#5b3fd6">
+<meta name="theme-color" content="#3b25a6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,6 +29,7 @@
 </header>
 
 <main>
+  <div class="band">
   <section class="hero wrap">
     <div class="hero-copy">
       <h1 data-t="h1"></h1>
@@ -64,6 +65,22 @@
         <button class="link" id="clear" data-t="clear"></button>
       </div>
       <div id="list"></div>
+    </div>
+  </section>
+  </div>
+
+  <section class="demo wrap" aria-labelledby="demoTitle">
+    <h2 id="demoTitle" data-t="demo"></h2>
+    <p class="demo-note" data-t="demo_note"></p>
+    <div class="demo-grid">
+      <figure class="clip before">
+        <figcaption data-t="before"></figcaption>
+        <audio controls preload="none" src="demo/before.mp3"></audio>
+      </figure>
+      <figure class="clip after">
+        <figcaption data-t="after"></figcaption>
+        <audio controls preload="none" src="demo/after.mp3"></audio>
+      </figure>
     </div>
   </section>
 

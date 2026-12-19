@@ -20,6 +20,10 @@
   --music: #d3cfdc;
   --err: #c0392b;
   --err-soft: #fbeceb;
+  --band: #3b25a6;
+  --band-glow: #6a4ee6;
+  --on-band: #ffffff;
+  --on-band-soft: #d9d1ff;
   --radius-lg: 16px;
   --radius-sm: 8px;
   --font: "Plex", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -28,6 +32,7 @@
   :root {
     --ink: #ecebf0; --paper: #141318; --surface: #1d1c23; --voice: #8b74f0; --voice-strong: #9d89f3;
     --voice-soft: #2a2640; --line: #2e2c36; --muted: #a29fae; --music: #3a3846; --err: #e5675a; --err-soft: #3a2020;
+    --band: #241764; --band-glow: #3f2aa8;
   }
 }
 
@@ -41,37 +46,43 @@ body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.55; 
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 a { color: var(--voice); }
 
-/* ---------- top bar */
-.topbar { border-bottom: 1px solid var(--line); background: var(--surface); }
+/* ---------- top bar + purple banner */
+.topbar { background: var(--band); }
 .topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
-.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--on-band); text-decoration: none; }
 .mark { width: 36px; height: 36px; flex: none; }
-.mark rect { fill: var(--voice); }
-.mark path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.mark rect { fill: #fff; }
+.mark path { stroke: var(--band); stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .name { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-.slogan { font-size: 13px; font-weight: 600; color: var(--voice); white-space: nowrap; }
-.langs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
-.langs button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--muted); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
-.langs button.on { background: var(--ink); color: var(--surface); }
+.slogan { font-size: 13px; font-weight: 600; color: var(--on-band-soft); white-space: nowrap; }
+.langs { display: flex; gap: 2px; padding: 3px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; }
+.langs button { font: inherit; font-size: 14px; border: 0; background: none; color: rgba(255, 255, 255, .8); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.langs button.on { background: #fff; color: var(--band); font-weight: 600; }
+.band { background: radial-gradient(640px 300px at 72% 58%, var(--band-glow) 0%, transparent 72%), var(--band); color: var(--on-band); }
+[dir="rtl"] .band { background: radial-gradient(640px 300px at 28% 58%, var(--band-glow) 0%, transparent 72%), var(--band); }
+@media (max-width: 880px) { .band, [dir="rtl"] .band { background: radial-gradient(420px 260px at 50% 75%, var(--band-glow) 0%, transparent 72%), var(--band); } }
+.band :focus-visible { outline-color: rgba(255, 255, 255, .7); }
 
 /* ---------- hero */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; padding-top: 64px; padding-bottom: 72px; }
 h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -0.025em; max-width: 13ch; }
 :lang(ml) h1 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.3; max-width: 16ch; }
 :lang(ar) h1 { line-height: 1.3; letter-spacing: 0; }
-.lede { font-size: 19px; color: var(--muted); margin: 20px 0 28px; max-width: 34em; }
+.lede { font-size: 19px; color: var(--on-band-soft); margin: 20px 0 28px; max-width: 34em; }
 .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .facts li { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-.facts svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--voice); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.facts svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #b9a8ff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- the tool */
-.tool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 1px 2px rgba(29, 27, 34, .04), 0 12px 32px -12px rgba(29, 27, 34, .14); }
+.tool { background: var(--surface); color: var(--ink); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 2px 4px rgba(20, 10, 60, .12), 0 24px 56px -16px rgba(20, 10, 60, .45); }
 .drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 28px 20px 26px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .drop:hover, .drop.over { border-color: var(--voice); background: var(--voice-soft); }
 .wave { display: block; width: 100%; height: 88px; margin: 0 0 18px; }
-.wave .m { fill: var(--music); }
+.wave .m { fill: var(--music); transition: opacity .45s ease; }
 .wave .v { fill: var(--voice); }
+/* The waveform shows what ReMuz does: point at it or drag a file in, and the music fades away */
+.drop:hover .wave .m, .drop.over .wave .m, .drop:focus-visible .wave .m { opacity: .15; }
 .drop-title { font-size: 19px; font-weight: 600; margin: 0; }
 .drop-hint { color: var(--muted); margin: 4px 0 16px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
@@ -105,6 +116,17 @@ select { font: inherit; font-size: 14px; color: var(--ink); background: var(--su
 .compare h3 { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
 audio { width: 100%; height: 40px; }
 video { width: 100%; max-height: 360px; border-radius: var(--radius-sm); background: #000; margin-top: 12px; }
+
+/* ---------- hear the difference */
+.demo { padding-top: 56px; padding-bottom: 56px; }
+.demo h2 { font-size: 26px; margin-bottom: 8px; }
+.demo-note { color: var(--muted); margin: 0 0 24px; max-width: 40em; }
+.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.clip { margin: 0; padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+.clip figcaption { font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.clip figcaption::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--music); }
+.clip.after { border-color: color-mix(in srgb, var(--voice) 45%, var(--line)); background: var(--voice-soft); }
+.clip.after figcaption::before { background: var(--voice); }
 
 /* ---------- how it works (a real sequence, so it is numbered) */
 .steps { padding-top: 56px; padding-bottom: 56px; border-top: 1px solid var(--line); }
@@ -148,7 +170,8 @@ dialog p { margin: 0 0 10px; }
   .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 36px; padding-bottom: 48px; }
   h1 { max-width: 18ch; }
   .lede { font-size: 17px; }
-  .steps ol, .faq-grid { grid-template-columns: 1fr; gap: 24px; }
+  .steps ol, .faq-grid, .demo-grid { grid-template-columns: 1fr; gap: 24px; }
+  .demo-grid { gap: 12px; }
   .faq-grid { gap: 0; }
 }
 @media (max-width: 520px) {
@@ -158,6 +181,8 @@ dialog p { margin: 0 0 10px; }
   :lang(ml) h1 { font-size: 23px; max-width: none; }
   .lede { font-size: 16px; margin: 12px 0 0; }
   .facts { display: none; }               /* repeated in "How it works" below; keeps the tool on screen */
+  .hero { padding-bottom: 32px; }
+  .demo { padding-top: 40px; padding-bottom: 40px; }
   .wave { height: 64px; margin-bottom: 12px; }
   .drop { padding: 20px 14px; }
   .name { font-size: 18px; }

@@ -20,6 +20,8 @@ const I18N = {
     e_model_corrupt: "The AI download was damaged. Tap Try again.",
     e_memory: "This device doesn't have enough memory for this file. Try a shorter file, or use ReMuz Desktop on a computer.",
     e_failed: "Something stopped this file.", e_declined: "Not started. Add the file again whenever you're ready.",
+    demo: "Hear the difference", demo_note: "A short Malayalam talk (computer voice) with background music, before and after ReMuz.",
+    before: "Before", after: "After ReMuz",
     how: "How it works",
     s1: "Choose a video or audio file", s1d: "MP4, MOV, WebM, MP3, M4A, WAV and more. Add several at once.",
     s2: "The AI separates voice from music", s2d: "It runs on your own device, so nothing is uploaded.",
@@ -59,6 +61,8 @@ const I18N = {
     e_model_corrupt: "ഡൗൺലോഡ് ചെയ്ത AI കേടായി. \"വീണ്ടും ശ്രമിക്കുക\" അമർത്തുക.",
     e_memory: "ഈ ഫയലിന് ഈ ഉപകരണത്തിൽ മതിയായ മെമ്മറിയില്ല. ചെറിയ ഫയൽ ഉപയോഗിക്കുക, അല്ലെങ്കിൽ കമ്പ്യൂട്ടറിൽ ReMuz ഡെസ്ക്ടോപ്പ് ഉപയോഗിക്കുക.",
     e_failed: "ഈ ഫയലിന്റെ പ്രവർത്തനം നിന്നുപോയി.", e_declined: "തുടങ്ങിയിട്ടില്ല. തയ്യാറാകുമ്പോൾ ഫയൽ വീണ്ടും ചേർക്കുക.",
+    demo: "വ്യത്യാസം കേട്ടുനോക്കൂ", demo_note: "പശ്ചാത്തല സംഗീതമുള്ള ഒരു ചെറിയ മലയാളം സംസാരം (കമ്പ്യൂട്ടർ ശബ്ദം), ReMuz-ന് മുമ്പും ശേഷവും.",
+    before: "മുമ്പ്", after: "ReMuz-ന് ശേഷം",
     how: "എങ്ങനെ പ്രവർത്തിക്കുന്നു",
     s1: "വീഡിയോ അല്ലെങ്കിൽ ഓഡിയോ ഫയൽ തിരഞ്ഞെടുക്കുക", s1d: "MP4, MOV, WebM, MP3, M4A, WAV തുടങ്ങിയവ. ഒരേസമയം പലതും ചേർക്കാം.",
     s2: "AI സംസാരവും സംഗീതവും വേർതിരിക്കുന്നു", s2d: "ഇത് നിങ്ങളുടെ ഉപകരണത്തിൽ തന്നെ നടക്കുന്നു; ഒന്നും അപ്‌ലോഡ് ചെയ്യുന്നില്ല.",
@@ -98,6 +102,8 @@ const I18N = {
     e_model_corrupt: "التنزيل تالف. اضغط \"إعادة المحاولة\".",
     e_memory: "ذاكرة هذا الجهاز لا تكفي لهذا الملف. جرّب ملفًا أقصر، أو استخدم ReMuz لسطح المكتب على حاسوب.",
     e_failed: "توقّفت معالجة هذا الملف.", e_declined: "لم يبدأ. أضف الملف مجددًا متى كنت مستعدًا.",
+    demo: "استمع إلى الفرق", demo_note: "حديث قصير بالمالايالامية (بصوت حاسوبي) مع موسيقى خلفية، قبل ReMuz وبعده.",
+    before: "قبل", after: "بعد ReMuz",
     how: "كيف يعمل",
     s1: "اختر ملف فيديو أو صوت", s1d: "MP4 وMOV وWebM وMP3 وM4A وWAV وغيرها. يمكنك إضافة عدة ملفات معًا.",
     s2: "يفصل الذكاء الاصطناعي الكلام عن الموسيقى", s2d: "تتم المعالجة على جهازك، فلا يُرفع أي شيء.",
@@ -404,5 +410,10 @@ $("deleteModel").onclick = () => {
   getWorker().postMessage({ type: "delete" });
 };
 window.addEventListener("beforeunload", (e) => { if (running) { e.preventDefault(); e.returnValue = ""; } });
+
+// Only one demo clip plays at a time
+document.querySelectorAll(".demo audio").forEach((a) => a.addEventListener("play", () => {
+  document.querySelectorAll(".demo audio").forEach((o) => { if (o !== a) o.pause(); });
+}));
 
 applyLang();
