@@ -33,7 +33,7 @@ const I18N = {
     faq3_a: "It depends on your device. With a graphics card it takes a few seconds per minute of audio; on the processor alone, about one to three minutes per minute of audio. Phones are slower. For long lectures, ReMuz Desktop on a computer is faster.",
     faq4_q: "What happens to songs or nasheeds?",
     faq4_a: "Singing counts as voice, so the singing stays and only the instruments are removed. Speech over very loud music may sound a little thin in places.",
-    footer: "ReMuz is free and open-source software by Arabex International.",
+    footer: "ReMuz is free and open-source software by {org}.",
     licences: "Licences", credits: "AI: Demucs by Meta", delete_model: "Delete the saved AI from this device",
     deleted: "Deleted. ReMuz will ask before downloading it again.", nothing_saved: "Nothing is saved on this device.",
     consent_title: "Before the first use",
@@ -72,7 +72,7 @@ const I18N = {
     faq3_a: "അത് നിങ്ങളുടെ ഉപകരണത്തെ ആശ്രയിച്ചിരിക്കുന്നു. ഗ്രാഫിക്സ് കാർഡുണ്ടെങ്കിൽ ഓരോ മിനിറ്റ് ഓഡിയോയ്ക്കും ഏതാനും സെക്കൻഡുകൾ; പ്രോസസർ മാത്രമാണെങ്കിൽ ഓരോ മിനിറ്റിനും ഏകദേശം ഒന്ന് മുതൽ മൂന്ന് മിനിറ്റ് വരെ. ഫോണുകളിൽ കൂടുതൽ സമയമെടുക്കും. നീണ്ട ക്ലാസുകൾക്ക് കമ്പ്യൂട്ടറിലെ ReMuz ഡെസ്ക്ടോപ്പ് ആണ് വേഗത്തിൽ.",
     faq4_q: "പാട്ടുകൾക്കും നശീദുകൾക്കും എന്ത് സംഭവിക്കും?",
     faq4_a: "പാട്ട് സംസാരമായി കണക്കാക്കുന്നതിനാൽ പാട്ട് നിലനിൽക്കും, വാദ്യോപകരണങ്ങൾ മാത്രം നീക്കം ചെയ്യപ്പെടും. വളരെ ഉച്ചത്തിലുള്ള സംഗീതത്തിന് മുകളിലുള്ള സംസാരം ചിലയിടങ്ങളിൽ അൽപ്പം നേർത്തതായി തോന്നാം.",
-    footer: "ReMuz, Arabex International ഒരുക്കിയ സൗജന്യ ഓപ്പൺ സോഴ്സ് സോഫ്റ്റ്‌വെയറാണ്.",
+    footer: "ReMuz, {org} ഒരുക്കിയ സൗജന്യ ഓപ്പൺ സോഴ്സ് സോഫ്റ്റ്‌വെയറാണ്.",
     licences: "ലൈസൻസുകൾ", credits: "AI: Meta-യുടെ Demucs", delete_model: "ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ച AI നീക്കം ചെയ്യുക",
     deleted: "നീക്കം ചെയ്തു. വീണ്ടും ഡൗൺലോഡ് ചെയ്യുന്നതിനു മുമ്പ് ReMuz ചോദിക്കും.", nothing_saved: "ഈ ഉപകരണത്തിൽ ഒന്നും സൂക്ഷിച്ചിട്ടില്ല.",
     consent_title: "ആദ്യ ഉപയോഗത്തിന് മുമ്പ്",
@@ -111,7 +111,7 @@ const I18N = {
     faq3_a: "يعتمد على جهازك. مع بطاقة رسومات: بضع ثوانٍ لكل دقيقة من الصوت؛ وعلى المعالج فقط: من دقيقة إلى ثلاث دقائق تقريبًا لكل دقيقة. الهواتف أبطأ. للمحاضرات الطويلة، ReMuz لسطح المكتب على حاسوب أسرع.",
     faq4_q: "ماذا يحدث للأغاني والأناشيد؟",
     faq4_a: "يُعدّ الغناء صوتًا بشريًا، فيبقى الغناء وتُزال الآلات فقط. قد يبدو الكلام فوق موسيقى عالية جدًا ضعيفًا قليلًا في بعض المواضع.",
-    footer: "ReMuz برنامج مجاني ومفتوح المصدر من Arabex International.",
+    footer: "ReMuz برنامج مجاني ومفتوح المصدر من {org}.",
     licences: "التراخيص", credits: "الذكاء الاصطناعي: Demucs من Meta", delete_model: "حذف الذكاء الاصطناعي المحفوظ من هذا الجهاز",
     deleted: "تم الحذف. سيستأذنك ReMuz قبل تنزيله مجددًا.", nothing_saved: "لا يوجد شيء محفوظ على هذا الجهاز.",
     consent_title: "قبل الاستخدام الأول",
@@ -336,6 +336,14 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+  // Footer credit: "{org}" becomes a link to Arabex Tech Solutions
+  const foot = document.querySelector('[data-t="footer"]');
+  const [before, after = ""] = t("footer").split("{org}");
+  const org = document.createElement("a");
+  org.href = "https://arabexinternational.com/techsolutions/";
+  org.rel = "noopener";
+  org.textContent = "Arabex Tech Solutions";
+  foot.replaceChildren(before, org, after);
   document.querySelectorAll(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
   document.querySelectorAll(".langs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   renderEngine(); render();

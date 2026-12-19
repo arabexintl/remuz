@@ -9,16 +9,16 @@
 @font-face { font-family: "Plex"; src: url(fonts/noto-sans-malayalam-var.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
 
 :root {
-  --ink: #1b2432;
-  --paper: #f6f7f9;
+  --ink: #1d1b22;
+  --paper: #f6f5f2;
   --surface: #ffffff;
-  --voice: #0e6b5d;
-  --voice-strong: #0a5649;
-  --voice-soft: #e6f2ef;
-  --line: #e2e6eb;
-  --muted: #5e6a79;
-  --music: #c9d0d8;
-  --err: #b4372c;
+  --voice: #5b3fd6;
+  --voice-strong: #4a31bd;
+  --voice-soft: #ece8fc;
+  --line: #e4e1ea;
+  --muted: #6b6775;
+  --music: #d3cfdc;
+  --err: #c0392b;
   --err-soft: #fbeceb;
   --radius-lg: 16px;
   --radius-sm: 8px;
@@ -26,8 +26,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #e8ecf1; --paper: #11161e; --surface: #18202b; --voice: #3fb6a1; --voice-strong: #5cc9b5;
-    --voice-soft: #16302c; --line: #283240; --muted: #99a4b2; --music: #3a4656; --err: #ef8a7f; --err-soft: #3a2020;
+    --ink: #ecebf0; --paper: #141318; --surface: #1d1c23; --voice: #8b74f0; --voice-strong: #9d89f3;
+    --voice-soft: #2a2640; --line: #2e2c36; --muted: #a29fae; --music: #3a3846; --err: #e5675a; --err-soft: #3a2020;
   }
 }
 
@@ -50,7 +50,7 @@ a { color: var(--voice); }
 .mark path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .name { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-.slogan { font-size: 13px; color: var(--muted); }
+.slogan { font-size: 13px; font-weight: 600; color: var(--voice); white-space: nowrap; }
 .langs { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
 .langs button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--muted); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
 .langs button.on { background: var(--ink); color: var(--surface); }
@@ -66,7 +66,7 @@ h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -0.
 .facts svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--voice); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- the tool */
-.tool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 1px 2px rgba(27, 36, 50, .04), 0 12px 32px -12px rgba(27, 36, 50, .14); }
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 1px 2px rgba(29, 27, 34, .04), 0 12px 32px -12px rgba(29, 27, 34, .14); }
 .drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 28px 20px 26px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .drop:hover, .drop.over { border-color: var(--voice); background: var(--voice-soft); }
 .wave { display: block; width: 100%; height: 88px; margin: 0 0 18px; }
@@ -133,10 +133,11 @@ details p { color: var(--muted); margin: 10px 0 0; max-width: 40em; }
 .foot-links a { color: var(--muted); text-underline-offset: 3px; }
 .foot-links .link { color: var(--muted); }
 .foot-note { color: var(--voice); }
+.foot p a { color: var(--ink); font-weight: 500; text-underline-offset: 3px; }
 
 /* ---------- consent dialog */
 dialog { border: 0; border-radius: var(--radius-lg); padding: 28px; max-width: 440px; width: calc(100% - 32px); background: var(--surface); color: var(--ink); box-shadow: 0 24px 64px -16px rgba(0, 0, 0, .35); }
-dialog::backdrop { background: rgba(17, 22, 30, .45); }
+dialog::backdrop { background: rgba(20, 19, 24, .45); }
 dialog h2 { font-size: 20px; margin-bottom: 10px; }
 dialog p { margin: 0 0 10px; }
 .muted { color: var(--muted); font-size: 15px; }
@@ -159,9 +160,16 @@ dialog p { margin: 0 0 10px; }
   .facts { display: none; }               /* repeated in "How it works" below; keeps the tool on screen */
   .wave { height: 64px; margin-bottom: 12px; }
   .drop { padding: 20px 14px; }
-  .slogan { display: none; }
+  .name { font-size: 18px; }
+  .slogan { font-size: 12px; }
+  .mark { width: 32px; height: 32px; }
+  .brand { gap: 9px; }
   .langs button { padding: 5px 9px; font-size: 13px; }
   .tool { padding: 14px; }
   .compare { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .langs button { padding: 4px 7px; font-size: 12px; }
+  .topbar-in { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

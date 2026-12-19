@@ -4,7 +4,7 @@
 
 ### ▶ Use it now: **https://arabexinternational.com/remuz/**
 
-ReMuz comes in two editions, both free and open source:
+ReMuz is made by [Arabex Tech Solutions](https://arabexinternational.com/techsolutions/). It comes in two editions, both free and open source:
 
 | | **ReMuz Web** (this folder) | **ReMuz Desktop** ([`desktop/`](desktop/)) |
 |---|---|---|
