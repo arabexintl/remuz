@@ -6,5 +6,5 @@ export const MODEL = {
   url: 'https://huggingface.co/Ghilda/htdemucs-onnx/resolve/850cd89461d0817276337061c29e6abceb86d75f/htdemucs.onnx',
   size: 174266088,
   sha256: 'e528a932a7d091e15938369135569884b62c2193fb11044c3d4a0d4c7b9221af',
-  cache: 'remuz-model-v1',
+  cache: 'remuz-model-v2',
 };

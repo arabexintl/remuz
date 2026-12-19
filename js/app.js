@@ -15,7 +15,8 @@ const I18N = {
     min_left: (n) => (n < 1 ? "less than a minute left" : `about ${n} min left`),
     e_no_audio: "This file has no sound.", e_unreadable: "This file can't be opened. Is it a video or audio file?",
     e_unsupported: "This browser can't read this file's sound format. Try Chrome or Edge, or convert the file to MP4/MP3.",
-    e_model_download: "Couldn't download the AI model. Check your internet connection and try again.",
+    e_model_download: "The AI model download was interrupted. Check your internet connection and tap Try again: it continues from where it stopped.",
+    retry: "Try again",
     e_model_corrupt: "The AI model download was damaged. Please try again.",
     e_memory: "Not enough memory for this file. Try a shorter file, or use ReMuz Desktop.",
     e_failed: "Something went wrong.",
@@ -43,7 +44,8 @@ const I18N = {
     min_left: (n) => (n < 1 ? "ഒരു മിനിറ്റിൽ താഴെ ബാക്കി" : `ഏകദേശം ${n} മിനിറ്റ് ബാക്കി`),
     e_no_audio: "ഈ ഫയലിൽ ശബ്ദമില്ല.", e_unreadable: "ഈ ഫയൽ തുറക്കാൻ കഴിയുന്നില്ല. ഇത് വീഡിയോ/ഓഡിയോ ഫയൽ ആണോ?",
     e_unsupported: "ഈ ബ്രൗസറിന് ഈ ഫയലിന്റെ ശബ്ദ ഫോർമാറ്റ് വായിക്കാൻ കഴിയില്ല. Chrome/Edge ഉപയോഗിക്കുക, അല്ലെങ്കിൽ ഫയൽ MP4/MP3 ആക്കി മാറ്റുക.",
-    e_model_download: "AI മോഡൽ ഡൗൺലോഡ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+    e_model_download: "AI മോഡലിന്റെ ഡൗൺലോഡ് തടസ്സപ്പെട്ടു. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് \"വീണ്ടും ശ്രമിക്കുക\" അമർത്തുക: നിന്നിടത്തു നിന്ന് ഡൗൺലോഡ് തുടരും.",
+    retry: "വീണ്ടും ശ്രമിക്കുക",
     e_model_corrupt: "ഡൗൺലോഡ് ചെയ്ത AI മോഡൽ കേടായി. വീണ്ടും ശ്രമിക്കുക.",
     e_memory: "ഈ ഫയലിന് മതിയായ മെമ്മറിയില്ല. ചെറിയ ഫയൽ ഉപയോഗിക്കുക, അല്ലെങ്കിൽ ReMuz ഡെസ്ക്ടോപ്പ് ഉപയോഗിക്കുക.",
     e_failed: "എന്തോ പിശക് സംഭവിച്ചു.",
@@ -71,7 +73,8 @@ const I18N = {
     min_left: (n) => (n < 1 ? "أقل من دقيقة متبقية" : `نحو ${n} دقيقة متبقية`),
     e_no_audio: "لا يحتوي هذا الملف على صوت.", e_unreadable: "تعذّر فتح هذا الملف. هل هو ملف فيديو أو صوت؟",
     e_unsupported: "لا يستطيع هذا المتصفح قراءة صيغة الصوت في هذا الملف. جرّب Chrome أو Edge، أو حوّل الملف إلى MP4/MP3.",
-    e_model_download: "تعذّر تنزيل النموذج. تحقّق من اتصالك بالإنترنت وحاول مجددًا.",
+    e_model_download: "انقطع تنزيل نموذج الذكاء الاصطناعي. تحقّق من اتصالك بالإنترنت ثم اضغط \"إعادة المحاولة\"، وسيُستأنف التنزيل من حيث توقّف.",
+    retry: "إعادة المحاولة",
     e_model_corrupt: "النموذج الذي نُزِّل تالف. يُرجى المحاولة مجددًا.",
     e_memory: "لا تكفي الذاكرة لهذا الملف. جرّب ملفًا أقصر أو استخدم نسخة ReMuz لسطح المكتب.",
     e_failed: "حدث خطأ ما.",
@@ -188,7 +191,8 @@ function itemHTML(j) {
     body = `<div class="bar"><div style="width:${j.status === "running" ? j.progress : 0}%"></div></div>
       ${j.status === "running" ? `<div class="meta"><span>${t("st_" + j.stage)}</span><span>${right}</span></div>` : ""}`;
   }
-  if (j.status === "error") body = `<div class="err">${t("e_" + j.error)}${j.detail ? `<br><small>${esc(j.detail)}</small>` : ""}</div>`;
+  if (j.status === "error") body = `<div class="err">${t("e_" + j.error)}${j.detail ? `<br><small>${esc(j.detail)}</small>` : ""}</div>
+      ${["no_audio", "unreadable", "unsupported"].includes(j.error) ? "" : `<div class="actions"><button class="btn soft" data-retry="${j.id}">${t("retry")}</button></div>`}`;
   if (j.status === "done") {
     body = `<div class="actions">
         <a class="btn green" href="${j.url}" download="${esc(j.outName)}">${t("download")}</a>
@@ -258,8 +262,12 @@ $("file").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""
 ["dragleave", "drop"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
 $("drop").addEventListener("drop", (e) => addFiles([...e.dataTransfer.files]));
 $("list").addEventListener("click", (e) => {
-  const c = e.target.closest("[data-cancel]"), tg = e.target.closest("[data-toggle]");
+  const c = e.target.closest("[data-cancel]"), tg = e.target.closest("[data-toggle]"), rt = e.target.closest("[data-retry]");
   if (c) cancel(c.dataset.cancel);
+  if (rt) {
+    const j = jobs.find((x) => x.id === rt.dataset.retry);
+    if (j) { Object.assign(j, { status: "queued", stage: "waiting", progress: 0, error: null, detail: "" }); render(); next(); }
+  }
   if (tg) {
     const id = tg.dataset.toggle, j = jobs.find((x) => x.id === id), box = $("cmp-" + id);
     open[id] = !open[id];

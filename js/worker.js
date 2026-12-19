@@ -44,41 +44,91 @@ self.onmessage = async ({ data }) => {
 };
 
 // ------------------------------------------------------------------ model
+// The model (~170 MB) is downloaded in 8 MB pieces, a few at a time. A piece that
+// fails is retried automatically, and every finished piece is saved in the browser,
+// so an interrupted download (mobile data, weak Wi-Fi) continues where it stopped.
+const PART = 8 * 1024 * 1024;
+const PARALLEL = 3;
+const RETRIES = 6;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const partKey = (i) => `${MODEL.url}?part=${i}`;
+
+async function fetchPart(i, start, end) {
+  let lastError;
+  for (let attempt = 0; attempt < RETRIES; attempt++) {
+    if (cancelled) throw new UserError('cancelled');
+    try {
+      const r = await fetch(MODEL.url, { mode: 'cors', cache: 'no-store', headers: { Range: `bytes=${start}-${end - 1}` } });
+      if (r.status !== 206 && r.status !== 200) throw new Error(`HTTP ${r.status}`);
+      let buf = new Uint8Array(await r.arrayBuffer());
+      if (r.status === 200) buf = buf.subarray(start, end);      // server ignored the range
+      if (buf.length !== end - start) throw new Error(`short piece ${buf.length}/${end - start}`);
+      return buf;
+    } catch (e) {
+      lastError = e;
+      await sleep(Math.min(15000, 1000 * 2 ** attempt));        // 1, 2, 4, 8, 15, 15 s
+    }
+  }
+  throw new UserError('model_download', String(lastError?.message || lastError));
+}
+
+async function downloadModel(id, cache) {
+  const total = MODEL.size;
+  const count = Math.ceil(total / PART);
+  const bytes = new Uint8Array(total);
+  let got = 0, next = 0;
+  const report = () => post({ type: 'progress', id, stage: 'model', progress: Math.min(99, Math.floor((got / total) * 100)) });
+  const work = async () => {
+    while (next < count) {
+      const i = next++;
+      const start = i * PART, end = Math.min(total, start + PART);
+      const saved = cache ? await cache.match(partKey(i)) : null;
+      let piece = saved ? new Uint8Array(await saved.arrayBuffer()) : null;
+      if (!piece || piece.length !== end - start) {
+        piece = await fetchPart(i, start, end);
+        try { await cache?.put(partKey(i), new Response(piece)); } catch { /* storage full: still works, just not offline */ }
+      }
+      bytes.set(piece, start);
+      got += piece.length;
+      report();
+    }
+  };
+  report();
+  await Promise.all(Array.from({ length: PARALLEL }, work));
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (hex !== MODEL.sha256) {
+    if (cache) for (let i = 0; i < count; i++) await cache.delete(partKey(i));   // start clean next time
+    throw new UserError('model_corrupt', hex.slice(0, 12));
+  }
+  return bytes;
+}
+
 async function loadModel(id) {
   if (model) return model;
   post({ type: 'progress', id, stage: 'model', progress: 0 });
-  const cache = 'caches' in self ? await caches.open(MODEL.cache) : null;
-  let response = cache ? await cache.match(MODEL.url) : null;
-  let bytes;
-  if (response) {
-    bytes = new Uint8Array(await response.arrayBuffer());
-  } else {
-    response = await fetch(MODEL.url, { mode: 'cors' });
-    if (!response.ok) throw new UserError('model_download', `HTTP ${response.status}`);
-    const total = MODEL.size;
-    bytes = new Uint8Array(total);
-    const reader = response.body.getReader();
-    let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (got + value.length > bytes.length) {              // size changed upstream
-        const bigger = new Uint8Array(got + value.length);
-        bigger.set(bytes.subarray(0, got)); bytes = bigger;
-      }
-      bytes.set(value, got);
-      got += value.length;
-      post({ type: 'progress', id, stage: 'model', progress: Math.min(99, Math.round((got / total) * 100)) });
+  let cache = null;
+  try {
+    if ('caches' in self) {
+      cache = await caches.open(MODEL.cache);
+      for (const old of await caches.keys()) if (old.startsWith('remuz-model-') && old !== MODEL.cache) await caches.delete(old);
     }
-    bytes = bytes.subarray(0, got);
-    const hash = await crypto.subtle.digest('SHA-256', bytes);
-    const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    if (hex !== MODEL.sha256) throw new UserError('model_corrupt', hex.slice(0, 12));
-    try { await cache?.put(MODEL.url, new Response(bytes.slice())); } catch { /* storage full: works, just not offline */ }
+  } catch { cache = null; }
+  let bytes;
+  try {
+    bytes = await downloadModel(id, cache);
+  } catch (e) {
+    if (e instanceof UserError) throw e;
+    throw new UserError('model_download', String(e?.message || e));
   }
   post({ type: 'progress', id, stage: 'model', progress: 100 });
   const providers = (await hasRealGpu()) ? ['webgpu', 'wasm'] : ['wasm'];
-  model = await createSession(ort, bytes, providers);
+  try {
+    model = await createSession(ort, bytes, providers);
+  } catch (e) {
+    throw new UserError(/memory|alloc/i.test(String(e?.message || e)) ? 'memory' : 'failed', String(e?.message || e).slice(0, 200));
+  }
   post({ type: 'device', provider: model.provider });
   return model;
 }
