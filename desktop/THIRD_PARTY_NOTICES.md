@@ -1,6 +1,6 @@
 # Third-party software
 
-ReMuz's own code is MIT-licensed (see `LICENSE`). It does not bundle the
+Remuz's own code is MIT-licensed (see `LICENSE`). It does not bundle the
 programs below. The launcher downloads them from their official sources the
 first time it runs, and each stays under its own licence.
 

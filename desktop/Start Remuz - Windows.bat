@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title ReMuz
+title Remuz
 cd /d "%~dp0"
 set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 where uv >nul 2>nul
@@ -15,6 +15,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Starting ReMuz. The first start downloads about 1 GB and can take several minutes...
+echo Starting Remuz. The first start downloads about 1 GB and can take several minutes...
 uv run app.py
 if errorlevel 1 pause

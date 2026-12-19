@@ -1,6 +1,6 @@
 {
-  "name": "ReMuz - Remove the Muzic",
-  "short_name": "ReMuz",
+  "name": "Remuz - Remove the Music",
+  "short_name": "Remuz",
   "description": "Remove background music from your videos and audio. Runs privately in your browser.",
   "start_url": "./",
   "scope": "./",

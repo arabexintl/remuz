@@ -1,12 +1,12 @@
-# ReMuz: Remove the Muzic
+# Remuz: Remove the Music
 
 **Remove background music from videos and audio, and keep the voice.**
 
 ### ▶ Use it now: **https://arabexintl.github.io/remuz/**
 
-ReMuz comes in two editions, both free and open source:
+Remuz comes in two editions, both free and open source:
 
-| | **ReMuz Web** (this folder) | **ReMuz Desktop** ([`desktop/`](desktop/)) |
+| | **Remuz Web** (this folder) | **Remuz Desktop** ([`desktop/`](desktop/)) |
 |---|---|---|
 | Install | Nothing: open the link | Double-click a launcher (Windows, Mac, Linux) |
 | Best for | Quick clips, any device | Long lectures, large batches |
@@ -14,7 +14,7 @@ ReMuz comes in two editions, both free and open source:
 
 ---
 
-## ReMuz Web
+## Remuz Web
 
 **Remove background music from videos and audio, right in your browser.**
 Free, open source, and private: the AI runs on the visitor's own device. No file is ever uploaded, and there is no server, database or account.
@@ -56,13 +56,13 @@ Any static host works. The included service worker (`sw.js`) adds the security h
 | Typical laptop, processor only | roughly the clip's length or a little more |
 | Computer with a graphics card (Chrome / Edge) | a few seconds |
 
-Phones work, but they're slower and have less memory. For long lectures, ReMuz Desktop is the better tool.
+Phones work, but they're slower and have less memory. For long lectures, Remuz Desktop is the better tool.
 
 ## Quality (measured)
 
 Tested with speech in English, Malayalam and Arabic over music with drums, bass, chords and a melody. Results are measured against the clean speech:
 
-| Music level | Before | After ReMuz |
+| Music level | Before | After Remuz |
 |---|---|---|
 | As loud as the voice | −2 to −1 dB | 17 to 18 dB |
 | 10 dB quieter than the voice | 8 to 9 dB | 22 to 23 dB |
@@ -72,8 +72,8 @@ In the parts with no speech, the music is cut by about 50 dB (effectively silent
 ## Good to know
 
 - Singing counts as voice: in a song or nasheed, the singing stays and only the instruments go.
-- WebM or VP9 videos come back as MP4 with the original VP9 picture. Some phones and WhatsApp prefer H.264; ReMuz Desktop converts those.
-- Each visitor's browser needs roughly 3–4× the file's audio length in memory, plus the model. Files of an hour or more are best done with ReMuz Desktop.
+- WebM or VP9 videos come back as MP4 with the original VP9 picture. Some phones and WhatsApp prefer H.264; Remuz Desktop converts those.
+- Each visitor's browser needs roughly 3–4× the file's audio length in memory, plus the model. Files of an hour or more are best done with Remuz Desktop.
 
 ## How it works
 
@@ -91,4 +91,4 @@ To serve the model from your own place (recommended for a long-lived public site
 
 ## Licence
 
-MIT. See `LICENSE`, and see `THIRD_PARTY_NOTICES.md` for the components ReMuz Web uses.
+MIT. See `LICENSE`, and see `THIRD_PARTY_NOTICES.md` for the components Remuz Web uses.

@@ -1,4 +1,4 @@
-// ReMuz Web - voice separation engine.
+// Remuz Web - voice separation engine.
 // Reproduces demucs.apply.apply_model(split=True, overlap=0.25, shifts=0) plus the
 // whole-track normalisation of `demucs.separate`, around the HTDemucs ONNX graph.
 // Works with onnxruntime-web (browser) and onnxruntime-node (tests).

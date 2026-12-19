@@ -1,10 +1,10 @@
-// ReMuz Web service worker.
+// Remuz Web service worker.
 // 1. Keeps the app itself available offline (the AI model is cached by the worker).
 // 2. Adds the two security headers browsers require before they allow
 //    multi-threaded WebAssembly, so the AI runs several times faster on the CPU.
 //    (Free static hosts such as GitHub Pages can't set these headers themselves.)
 
-const VERSION = 'remuz-web-1.0.1';
+const VERSION = 'remuz-web-1.0.2';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'js/app.js', 'js/worker.js', 'js/engine.js', 'js/dsp.js', 'js/resample.js', 'js/config.js',
