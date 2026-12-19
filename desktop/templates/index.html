@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReMuz · Remove the Muzic</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1d1b22; --muted: #6b6775; --accent: #5b3fd6;
+    --accent-soft: #ece8fc; --line: #e4e1ea; --ok: #1f8a5b; --err: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141318; --card: #1d1c23; --ink: #ecebf0; --muted: #a29fae; --accent: #8b74f0;
+            --accent-soft: #2a2640; --line: #2e2c36; --ok: #2fa872; --err: #e5675a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Malayalam",
+         "Noto Sans Arabic", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 18px 60px; }
+  header { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--accent);
+          display: grid; place-items: center; flex: none; }
+  .slogan { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: .02em; }
+  h1 { line-height: 1.1; font-size: 26px; margin: 0; letter-spacing: -0.02em; }
+  .langs { margin-inline-start: auto; display: flex; gap: 4px; }
+  .langs button { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+          padding: 5px 10px; border-radius: 99px; cursor: pointer; font-size: 13px; }
+  .langs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sub { color: var(--muted); margin: 8px 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+          padding: 22px; margin-bottom: 16px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 600; }
+  select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+           font: inherit; font-size: 15px; background: var(--card); color: var(--ink); }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 34px 16px; text-align: center;
+          cursor: pointer; transition: background .15s, border-color .15s; }
+  .drop:hover, .drop.over, .drop:focus-visible { background: var(--accent-soft); border-color: var(--accent); outline: none; }
+  .drop strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .drop span { color: var(--muted); font-size: 14px; }
+  .note { font-size: 13px; color: var(--muted); text-align: center; margin: 12px 0 0; }
+  .qhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .qhead h2 { font-size: 16px; margin: 0; }
+  .link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600;
+          font-size: 14px; cursor: pointer; padding: 4px; }
+  .item { border-top: 1px solid var(--line); padding: 14px 0; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .name, .meta span { unicode-bidi: plaintext; }
+  .name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft);
+           color: var(--accent); white-space: nowrap; font-weight: 600; }
+  .badge.done { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+  .badge.error { background: color-mix(in srgb, var(--err) 15%, transparent); color: var(--err); }
+  .badge.cancelled { background: var(--line); color: var(--muted); }
+  .bar { height: 8px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .5s; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .err { color: var(--err); font-size: 13px; margin-top: 6px; word-break: break-word; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .compare h3 { font-size: 13px; margin: 0 0 4px; color: var(--muted); }
+  audio, video { width: 100%; border-radius: 10px; }
+  video { background: #000; margin-top: 10px; max-height: 360px; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { padding: 10px 16px; border-radius: 10px; border: 0; font: inherit; font-weight: 600;
+         font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn.green { background: var(--ok); color: #fff; }
+  .btn.soft { background: var(--accent-soft); color: var(--accent); }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0 2px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
+  footer a { color: inherit; }
+  .hidden { display: none !important; }
+  @media (max-width: 560px) { .options, .compare { grid-template-columns: 1fr; } h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg>
+    </div>
+    <div><h1>ReMuz</h1><div class="slogan">Remove the Muzic</div></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="en">English</button>
+      <button data-lang="ml">മലയാളം</button>
+      <button data-lang="ar">العربية</button>
+    </div>
+  </header>
+  <p class="sub" data-t="tagline"></p>
+
+  <section class="card">
+    <div class="options">
+      <div>
+        <label for="quality" data-t="quality"></label>
+        <select id="quality">
+          <option value="fast" data-t="fast"></option>
+          <option value="best" data-t="best"></option>
+        </select>
+      </div>
+      <div>
+        <label for="format" data-t="format"></label>
+        <select id="format">
+          <option value="mp3">MP3</option>
+          <option value="m4a">M4A</option>
+          <option value="wav">WAV</option>
+        </select>
+      </div>
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button">
+      <strong data-t="drop"></strong>
+      <span data-t="drop_sub"></span>
+    </div>
+    <input type="file" id="file" accept="video/*,audio/*,.mkv,.flv,.wmv,.opus,.ogg,.aac,.flac,.amr" multiple hidden>
+    <p class="note"><span data-t="private"></span> · {{ device }}</p>
+  </section>
+
+  <section class="card">
+    <div class="qhead">
+      <h2 data-t="files"></h2>
+      <div>
+        <button class="link" id="openFolder" data-t="open_folder"></button>
+        <button class="link" id="clear" data-t="clear"></button>
+      </div>
+    </div>
+    <div id="list"></div>
+    <p class="empty" id="empty" data-t="empty"></p>
+  </section>
+
+  <footer>ReMuz {{ version }} · <span data-t="footer"></span></footer>
+</main>
+
+<script>
+const I18N = {
+  en: {
+    tagline: "Remove background music from your own videos and audio. The voice stays clear.",
+    quality: "Quality", fast: "Fast", best: "Best (cleaner voice, about 2× slower)",
+    format: "Audio files save as",
+    drop: "Drop videos or audio files here",
+    drop_sub: "or click to choose. You can add several at once.",
+    private: "Runs on this computer. Nothing is uploaded to the internet.",
+    files: "Files", open_folder: "Open folder", clear: "Clear finished",
+    empty: "No files yet.",
+    st_uploading: "Uploading", st_waiting: "Waiting", st_reading: "Reading audio",
+    st_model: "Preparing AI model (first time: downloading)", st_removing: "Removing music",
+    st_saving: "Saving", st_done: "Done", st_error: "Error", st_cancelled: "Cancelled",
+    cancel: "Cancel", download: "Download", original: "Original", voice: "Voice only",
+    min_left: n => n < 1 ? "less than a minute left" : `about ${n} min left`,
+    e_no_audio: "This file has no sound.", e_unreadable: "This file can't be opened. Is it a video or audio file?",
+    e_no_ffmpeg: "FFmpeg is missing. Run the launcher again.", e_failed: "Something went wrong.",
+    e_upload: "Upload failed. Is ReMuz still running?",
+    footer: "Free and open-source software",
+  },
+  ml: {
+    tagline: "നിങ്ങളുടെ വീഡിയോകളിൽ നിന്നും ഓഡിയോകളിൽ നിന്നും പശ്ചാത്തല സംഗീതം നീക്കം ചെയ്യാം. സംസാരം വ്യക്തമായി നിലനിൽക്കും.",
+    quality: "ഗുണമേന്മ", fast: "വേഗത്തിൽ", best: "മികച്ചത് (കൂടുതൽ വ്യക്തം, ഏകദേശം 2 മടങ്ങ് സമയം)",
+    format: "ഓഡിയോ ഫയൽ സേവ് ചെയ്യുന്ന ഫോർമാറ്റ്",
+    drop: "വീഡിയോ അല്ലെങ്കിൽ ഓഡിയോ ഫയലുകൾ ഇവിടെ ഇടുക",
+    drop_sub: "അല്ലെങ്കിൽ ക്ലിക്ക് ചെയ്ത് തിരഞ്ഞെടുക്കുക. ഒരേസമയം പല ഫയലുകൾ ചേർക്കാം.",
+    private: "ഈ കമ്പ്യൂട്ടറിൽ തന്നെ പ്രവർത്തിക്കുന്നു. ഒന്നും ഇന്റർനെറ്റിലേക്ക് അപ്‌ലോഡ് ചെയ്യുന്നില്ല.",
+    files: "ഫയലുകൾ", open_folder: "ഫോൾഡർ തുറക്കുക", clear: "പൂർത്തിയായവ നീക്കുക",
+    empty: "ഇതുവരെ ഫയലുകളൊന്നുമില്ല.",
+    st_uploading: "അപ്‌ലോഡ് ചെയ്യുന്നു", st_waiting: "കാത്തിരിക്കുന്നു", st_reading: "ഓഡിയോ വായിക്കുന്നു",
+    st_model: "AI മോഡൽ തയ്യാറാക്കുന്നു (ആദ്യതവണ ഡൗൺലോഡ് ചെയ്യും)", st_removing: "സംഗീതം നീക്കം ചെയ്യുന്നു",
+    st_saving: "സേവ് ചെയ്യുന്നു", st_done: "പൂർത്തിയായി", st_error: "പിശക്", st_cancelled: "റദ്ദാക്കി",
+    cancel: "റദ്ദാക്കുക", download: "ഡൗൺലോഡ്", original: "യഥാർത്ഥം", voice: "സംസാരം മാത്രം",
+    min_left: n => n < 1 ? "ഒരു മിനിറ്റിൽ താഴെ ബാക്കി" : `ഏകദേശം ${n} മിനിറ്റ് ബാക്കി`,
+    e_no_audio: "ഈ ഫയലിൽ ശബ്ദമില്ല.", e_unreadable: "ഈ ഫയൽ തുറക്കാൻ കഴിയുന്നില്ല. ഇത് വീഡിയോ/ഓഡിയോ ഫയൽ ആണോ?",
+    e_no_ffmpeg: "FFmpeg ലഭ്യമല്ല. ലോഞ്ചർ വീണ്ടും പ്രവർത്തിപ്പിക്കുക.", e_failed: "എന്തോ പിശക് സംഭവിച്ചു.",
+    e_upload: "അപ്‌ലോഡ് പരാജയപ്പെട്ടു. ReMuz ഇപ്പോഴും പ്രവർത്തിക്കുന്നുണ്ടോ?",
+    footer: "സൗജന്യ ഓപ്പൺ സോഴ്സ് സോഫ്റ്റ്‌വെയർ",
+  },
+  ar: {
+    tagline: "أزِل الموسيقى الخلفية من مقاطع الفيديو والصوت الخاصة بك، ويبقى الكلام واضحًا.",
+    quality: "الجودة", fast: "سريع", best: "الأفضل (كلام أنقى، أبطأ بنحو الضعف)",
+    format: "صيغة حفظ ملفات الصوت",
+    drop: "اسحب ملفات الفيديو أو الصوت إلى هنا",
+    drop_sub: "أو انقر للاختيار. يمكنك إضافة عدة ملفات معًا.",
+    private: "يعمل على هذا الحاسوب. لا يُرفع أي ملف إلى الإنترنت.",
+    files: "الملفات", open_folder: "فتح المجلد", clear: "مسح المكتملة",
+    empty: "لا توجد ملفات بعد.",
+    st_uploading: "جارٍ الرفع", st_waiting: "في الانتظار", st_reading: "قراءة الصوت",
+    st_model: "تجهيز نموذج الذكاء الاصطناعي (يُنزَّل في المرة الأولى)", st_removing: "جارٍ إزالة الموسيقى",
+    st_saving: "جارٍ الحفظ", st_done: "تم", st_error: "خطأ", st_cancelled: "أُلغي",
+    cancel: "إلغاء", download: "تنزيل", original: "الأصلي", voice: "الكلام فقط",
+    min_left: n => n < 1 ? "أقل من دقيقة متبقية" : `نحو ${n} دقيقة متبقية`,
+    e_no_audio: "لا يحتوي هذا الملف على صوت.", e_unreadable: "تعذّر فتح هذا الملف. هل هو ملف فيديو أو صوت؟",
+    e_no_ffmpeg: "برنامج FFmpeg غير موجود. شغّل المشغّل مرة أخرى.", e_failed: "حدث خطأ ما.",
+    e_upload: "فشل الرفع. هل ما يزال ReMuz يعمل؟",
+    footer: "برنامج مجاني ومفتوح المصدر",
+  },
+};
+
+const $ = id => document.getElementById(id);
+let lang = "en";
+try { lang = localStorage.getItem("cv_lang") || (navigator.language || "en").slice(0, 2); } catch (e) {}
+if (!I18N[lang]) lang = "en";
+const t = k => I18N[lang][k] ?? I18N.en[k] ?? k;
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  render(lastJobs);
+}
+document.querySelectorAll(".langs button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("cv_lang", lang); } catch (e) {}
+  applyLang();
+});
+try {
+  const q = localStorage.getItem("cv_quality"), f = localStorage.getItem("cv_format");
+  if (q) $("quality").value = q; if (f) $("format").value = f;
+} catch (e) {}
+$("quality").onchange = () => { try { localStorage.setItem("cv_quality", $("quality").value); } catch (e) {} };
+$("format").onchange = () => { try { localStorage.setItem("cv_format", $("format").value); } catch (e) {} };
+
+// ---------- adding files
+const uploads = {};   // temporary id -> {name, progress, error}
+let lastJobs = [];
+
+$("drop").onclick = () => $("file").click();
+$("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+$("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+["dragenter", "dragover"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+let uploadChain = Promise.resolve();
+function addFiles(files) {
+  [...files].forEach(file => {
+    const tmp = "u" + Math.random().toString(36).slice(2);
+    uploads[tmp] = { name: file.name, progress: 0 };
+    render(lastJobs);
+    // Upload one after another so the first file starts processing quickly
+    uploadChain = uploadChain.then(() => upload(file, tmp));
+  });
+}
+function upload(file, tmp) {
+  return new Promise(resolve => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("quality", $("quality").value);
+    fd.append("format", $("format").value);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/jobs");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) { uploads[tmp].progress = Math.round(e.loaded / e.total * 100); render(lastJobs); } };
+    xhr.onload = () => { if (xhr.status === 200) delete uploads[tmp]; else uploads[tmp].error = true; refresh(); resolve(); };
+    xhr.onerror = () => { uploads[tmp].error = true; render(lastJobs); resolve(); };
+    xhr.send(fd);
+  });
+}
+
+// ---------- list
+const open = {};  // job id -> compare panel open
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function itemHTML(j) {
+  const busy = j.status === "queued" || j.status === "running";
+  const badge = j.status === "running" ? "" : j.status;
+  let meta = "";
+  if (j.status === "running") meta = `<div class="meta"><span>${t("st_" + j.stage)}</span><span>${j.stage === "removing" && j.eta != null ? t("min_left")(Math.round(j.eta / 60)) : j.progress + "%"}</span></div>`;
+  let body = "";
+  if (busy) body = `<div class="bar"><div style="width:${j.status === "running" ? j.progress : 0}%"></div></div>${meta}`;
+  if (j.status === "error") body = `<div class="err">${t("e_" + j.error_code)} ${j.error_detail ? "<br><small>" + esc(j.error_detail) + "</small>" : ""}</div>`;
+  if (j.status === "done") {
+    const base = `/api/jobs/${j.id}/file/`;
+    body = `<div class="actions">
+        <a class="btn green" href="${base}output?download=1">${t("download")}</a>
+        <button class="btn soft" data-toggle="${j.id}">${t("original")} / ${t("voice")}</button>
+      </div>
+      <div class="${open[j.id] ? "" : "hidden"}" id="cmp-${j.id}">
+        <div class="compare">
+          <div><h3>${t("original")}</h3><audio controls preload="none" src="${base}original"></audio></div>
+          <div><h3>${t("voice")}</h3><audio controls preload="none" src="${base}voice"></audio></div>
+        </div>
+        ${j.is_video ? `<video controls preload="metadata" src="${base}output"></video>` : ""}
+      </div>
+      <div class="meta" style="margin-top:8px"><span>${esc(j.output_name)}</span></div>`;
+  }
+  return `<div class="item" data-id="${j.id}" data-status="${j.status}">
+    <div class="row"><span class="name" title="${esc(j.name)}">${esc(j.name)}</span>
+      ${badge ? `<span class="badge ${badge}">${t("st_" + (badge === "queued" ? "waiting" : badge))}</span>` : ""}
+      ${busy ? `<button class="link" data-cancel="${j.id}">${t("cancel")}</button>` : ""}</div>
+    ${body}</div>`;
+}
+
+function render(jobs) {
+  lastJobs = jobs;
+  const list = $("list");
+  const ups = Object.entries(uploads).map(([id, u]) => `<div class="item"><div class="row"><span class="name">${esc(u.name)}</span>
+     <span class="badge ${u.error ? "error" : ""}">${u.error ? t("st_error") : t("st_uploading")}</span></div>
+     ${u.error ? `<div class="err">${t("e_upload")}</div>` : `<div class="bar"><div style="width:${u.progress}%"></div></div>`}</div>`);
+  // Update finished items in place only when their status changed, so audio keeps playing
+  const html = jobs.map(j => {
+    const old = list.querySelector(`.item[data-id="${j.id}"]`);
+    if (old && j.status === "done" && old.dataset.status === "done" && old.dataset.lang === lang) return old.outerHTML;
+    return itemHTML(j);
+  });
+  const keep = {};
+  list.querySelectorAll('.item[data-status="done"]').forEach(el => keep[el.dataset.id] = el);
+  list.innerHTML = html.join("") + ups.join("");
+  // Put back the live elements of finished items (players keep their state)
+  for (const [id, el] of Object.entries(keep)) {
+    const fresh = list.querySelector(`.item[data-id="${id}"]`);
+    if (fresh && fresh.dataset.status === "done" && el.dataset.lang === lang) fresh.replaceWith(el);
+  }
+  list.querySelectorAll(".item[data-id]").forEach(el => el.dataset.lang = lang);
+  $("empty").classList.toggle("hidden", jobs.length + ups.length > 0);
+}
+
+$("list").addEventListener("click", e => {
+  const c = e.target.closest("[data-cancel]"), tg = e.target.closest("[data-toggle]");
+  if (c) fetch(`/api/jobs/${c.dataset.cancel}/cancel`, { method: "POST" }).then(refresh);
+  if (tg) { const id = tg.dataset.toggle; open[id] = !open[id]; $("cmp-" + id).classList.toggle("hidden", !open[id]); }
+});
+$("clear").onclick = () => fetch("/api/jobs/clear", { method: "POST" }).then(refresh);
+$("openFolder").onclick = () => fetch("/api/open-folder", { method: "POST" });
+
+function refresh() {
+  return fetch("/api/jobs").then(r => r.json()).then(render).catch(() => {});
+}
+setInterval(() => {
+  if (lastJobs.some(j => j.status === "queued" || j.status === "running")) refresh();
+}, 1000);
+applyLang();
+refresh();
+</script>
+</body>
+</html>

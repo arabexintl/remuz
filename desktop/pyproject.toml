@@ -1,0 +1,21 @@
+[project]
+name = "remuz"
+version = "2.0.0"
+description = "Remove background music from your own videos and audio, keep the voice. Runs offline on your computer."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    # Intel Macs stopped receiving new PyTorch versions after 2.2
+    "torch>=2.4; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "torch>=2.1,<2.3; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "numpy<2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "demucs>=4.0.1",
+    "flask>=3.0",
+    "soundfile>=0.12",
+    "numpy>=2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "imageio-ffmpeg>=0.5",
+]
+
+[tool.uv]
+package = false

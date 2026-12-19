@@ -1,4 +1,20 @@
-# ReMuz Web: Remove the Muzic
+# ReMuz: Remove the Muzic
+
+**Remove background music from videos and audio, and keep the voice.**
+
+### ▶ Use it now: **https://arabexintl.github.io/remuz/**
+
+ReMuz comes in two editions, both free and open source:
+
+| | **ReMuz Web** (this folder) | **ReMuz Desktop** ([`desktop/`](desktop/)) |
+|---|---|---|
+| Install | Nothing: open the link | Double-click a launcher (Windows, Mac, Linux) |
+| Best for | Quick clips, any device | Long lectures, large batches |
+| Privacy | Runs in your browser; nothing is uploaded | Runs on your computer; nothing is uploaded |
+
+---
+
+## ReMuz Web
 
 **Remove background music from videos and audio, right in your browser.**
 Free, open source, and private: the AI runs on the visitor's own device. No file is ever uploaded, and there is no server, database or account.
@@ -18,7 +34,7 @@ English · മലയാളം · العربية
 - The AI model (about 170 MB) downloads once from Hugging Face. Before it's used, its SHA-256 checksum is verified, and then it's kept in the browser's cache.
 - There's no analytics or tracking code. Like every website, your host keeps standard access logs (IP addresses, pages requested). They never contain anyone's files.
 
-## Publish it for free (pick one)
+## Publish your own copy for free (pick one)
 
 The site needs no build step: upload the folder as it is.
 
