@@ -1,4 +1,4 @@
-// Remuz Web - signal processing that surrounds the HTDemucs network.
+// ReMuz Web - signal processing that surrounds the HTDemucs network.
 // A line-by-line JavaScript port of Demucs' own `_spec`, `_magnitude`, `_mask`
 // and `_ispec` (demucs/htdemucs.py, demucs/spec.py), verified against PyTorch.
 

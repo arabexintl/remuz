@@ -1,6 +1,6 @@
 # Third-party software
 
-Remuz Web's own code is MIT-licensed (see `LICENSE`). The site also includes, or
+ReMuz Web's own code is MIT-licensed (see `LICENSE`). The site also includes, or
 downloads, the open-source components below. Each keeps its own licence.
 
 | Component | Where | Used for | Licence |

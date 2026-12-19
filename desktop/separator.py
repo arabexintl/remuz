@@ -1,5 +1,5 @@
 """
-Remuz - the engine.
+ReMuz - the engine.
 
 Removes background music from a video or audio file and keeps the voice,
 using the open-source Demucs AI model (MIT licence, Meta AI Research).

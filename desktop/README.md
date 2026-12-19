@@ -1,4 +1,4 @@
-# Remuz: Remove the Music
+# ReMuz: Remove the Music
 
 **Remove background music from your own videos and audio, and keep the voice clear.**
 Free and open-source. Runs completely on your own computer, so your files never leave it.
@@ -24,20 +24,20 @@ Interface in **English · മലയാളം · العربية**
 You don't need to install anything first. The launcher sets everything up the first time, which downloads about 1 GB and takes a few minutes. After that it starts in seconds.
 
 **Windows**
-1. Download and unzip Remuz.
-2. Double-click **`Start Remuz - Windows.bat`**.
+1. Download and unzip ReMuz.
+2. Double-click **`Start ReMuz - Windows.bat`**.
    If Windows shows "Windows protected your PC", click **More info → Run anyway**.
 
 **Mac**
-1. Download and unzip Remuz.
-2. Right-click **`Start Remuz - Mac.command`** → **Open** → **Open**. You only need to do this the first time; after that, double-clicking works.
+1. Download and unzip ReMuz.
+2. Right-click **`Start ReMuz - Mac.command`** → **Open** → **Open**. You only need to do this the first time; after that, double-clicking works.
 
 **Linux**
 ```
 bash start-linux.sh
 ```
 
-Your browser opens Remuz at `http://localhost:7860`. Keep the black window open while you use it, and close it to stop the app.
+Your browser opens ReMuz at `http://localhost:7860`. Keep the black window open while you use it, and close it to stop the app.
 
 The first time you clean a file, the AI model downloads: about 80 MB for Fast, or about 320 MB for Best.
 
@@ -93,4 +93,4 @@ Improvements and new translations are welcome. To add a language, copy the `en` 
 
 ## Licence
 
-Remuz is MIT-licensed. You're free to use, copy, change and share it. See `LICENSE`, and see `THIRD_PARTY_NOTICES.md` for the open-source components it relies on.
+ReMuz is MIT-licensed. You're free to use, copy, change and share it. See `LICENSE`, and see `THIRD_PARTY_NOTICES.md` for the open-source components it relies on.

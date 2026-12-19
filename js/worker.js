@@ -1,4 +1,4 @@
-// Remuz Web - background worker. Everything happens here, inside the visitor's
+// ReMuz Web - background worker. Everything happens here, inside the visitor's
 // browser: reading the file, the AI, and writing the new file. Nothing is uploaded.
 
 import * as ort from '../vendor/ort.webgpu.bundle.min.mjs';

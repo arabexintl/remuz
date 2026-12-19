@@ -1,5 +1,5 @@
 """
-Remuz - remove background music from your own videos and audio.
+ReMuz - remove background music from your own videos and audio.
 
 Run with the launcher for your system, or:  uv run app.py
 Then open the address it prints (normally http://localhost:7860).
@@ -192,7 +192,7 @@ if __name__ == "__main__":
     threading.Thread(target=worker, daemon=True).start()
     port = free_port(int(os.environ.get("PORT", 7860)))
     url = f"http://localhost:{port}"
-    print(f"\n  Remuz {__version__} is running:  {url}\n"
+    print(f"\n  ReMuz {__version__} is running:  {url}\n"
           f"  AI runs on: {separator.device_label()}\n"
           f"  Cleaned files are saved in: {OUTPUTS}\n"
           f"  Keep this window open while you use it. Close it to stop.\n")
