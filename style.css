@@ -50,9 +50,9 @@ a { color: var(--voice); }
 
 /* ---------- top bar + purple banner */
 .topbar { background: var(--band); border-bottom: 1px solid rgba(255, 255, 255, .08); }
-.topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
+.topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--on-band); text-decoration: none; }
-.mark { width: 36px; height: 36px; flex: none; }
+.mark { width: 32px; height: 32px; flex: none; }
 .mark rect { fill: #fff; }
 .mark path { stroke: var(--band); stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
@@ -80,37 +80,37 @@ a { color: var(--voice); }
 .band :focus-visible { outline-color: rgba(255, 255, 255, .7); }
 
 /* ---------- hero */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; padding-top: 64px; padding-bottom: 72px; }
-h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -0.025em; max-width: 13ch; }
-:lang(ml) h1 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.3; max-width: 16ch; }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; padding-top: 36px; padding-bottom: 40px; }
+h1 { font-size: clamp(30px, 3.8vw, 44px); line-height: 1.08; letter-spacing: -0.025em; max-width: 13ch; }
+:lang(ml) h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.3; max-width: 16ch; }
 :lang(ar) h1 { line-height: 1.3; letter-spacing: 0; }
-.lede { font-size: 19px; color: var(--on-band-soft); margin: 20px 0 28px; max-width: 34em; }
-.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.lede { font-size: 17px; color: var(--on-band-soft); margin: 14px 0 18px; max-width: 34em; }
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 15px; }
 .facts li { display: flex; align-items: center; gap: 10px; font-weight: 500; }
 .facts svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #b9a8ff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- the tool */
-.tool { background: var(--surface); color: var(--ink); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 2px 4px rgba(20, 10, 60, .12), 0 24px 56px -16px rgba(20, 10, 60, .45); }
-.drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 28px 20px 26px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.tool { background: var(--surface); color: var(--ink); border-radius: var(--radius-lg); padding: 16px; box-shadow: 0 2px 4px rgba(20, 10, 60, .12), 0 24px 56px -16px rgba(20, 10, 60, .45); }
+.drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px 16px 18px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .drop:hover, .drop.over { border-color: var(--voice); background: var(--voice-soft); }
-.wave { display: block; width: 100%; height: 88px; margin: 0 0 18px; }
+.wave { display: block; width: 100%; height: 64px; margin: 0 0 10px; }
 .wave .m { fill: var(--music); transition: opacity .45s ease; }
 .wave .v { fill: var(--voice); }
 /* The waveform shows what ReMuz does: point at it or drag a file in, and the music fades away */
 .drop:hover .wave .m, .drop.over .wave .m, .drop:focus-visible .wave .m { opacity: .15; }
-.drop-title { font-size: 19px; font-weight: 600; margin: 0; }
-.drop-hint { color: var(--muted); margin: 4px 0 16px; }
+.drop-title { font-size: 18px; font-weight: 600; margin: 0; }
+.drop-hint { color: var(--muted); margin: 2px 0 12px; font-size: 15px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
 .btn.primary { background: var(--voice); border-color: var(--voice); color: #fff; }
 .btn.primary:hover { background: var(--voice-strong); border-color: var(--voice-strong); }
-.tool-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.tool-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; color: var(--muted); }
 .fmt { display: flex; align-items: center; gap: 8px; }
 select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
 .engine { display: inline-flex; align-items: center; gap: 6px; }
 .engine::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--voice); }
 .warn { color: var(--err); background: var(--err-soft); border-radius: var(--radius-sm); padding: 10px 12px; margin: 14px 0 0; font-size: 14px; }
 
-.list-head { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.list-head { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .list-head h2 { font-size: 16px; }
 .link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--voice); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .item { padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -133,23 +133,23 @@ audio { width: 100%; height: 40px; }
 video { width: 100%; max-height: 360px; border-radius: var(--radius-sm); background: #000; margin-top: 12px; }
 
 /* ---------- how it works (a real sequence, so it is numbered) */
-.steps { padding-top: 56px; padding-bottom: 56px; border-top: 1px solid var(--line); }
-.steps h2, .faq h2 { font-size: 26px; margin-bottom: 28px; }
+.steps { padding-top: 32px; padding-bottom: 24px; }
+.steps h2, .faq h2 { font-size: 22px; margin-bottom: 16px; }
 .tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.tile { position: relative; overflow: hidden; padding: 24px 22px 22px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line);
+.tile { position: relative; overflow: hidden; padding: 18px 18px 16px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line);
   box-shadow: 0 1px 2px rgba(29, 27, 34, .04), 0 14px 34px -18px rgba(91, 63, 214, .35); transition: transform .25s, box-shadow .25s; }
 .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #7a5cff, var(--voice), #4fd1ff); }
 .tile:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(29, 27, 34, .04), 0 22px 44px -18px rgba(91, 63, 214, .55); }
-.tile-n { position: absolute; top: 10px; inset-inline-end: 16px; font-size: 44px; font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--voice) 14%, transparent); }
-.tile-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--voice-soft); box-shadow: 0 0 22px -6px rgba(122, 92, 255, .55); }
+.tile-n { position: absolute; top: 8px; inset-inline-end: 14px; font-size: 36px; font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--voice) 14%, transparent); }
+.tile-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--voice-soft); box-shadow: 0 0 22px -6px rgba(122, 92, 255, .55); }
 .tile-ic svg { width: 24px; height: 24px; fill: none; stroke: var(--voice); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.steps h3 { font-size: 18px; margin: 16px 0 6px; }
+.steps h3 { font-size: 17px; margin: 12px 0 4px; }
 .steps p { margin: 0; color: var(--muted); font-size: 15px; }
 
 /* ---------- questions */
-.faq { padding-top: 56px; padding-bottom: 64px; border-top: 1px solid var(--line); }
+.faq { padding-top: 16px; padding-bottom: 32px; }
 .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
-details { border-top: 1px solid var(--line); padding: 16px 0; }
+details { border-top: 1px solid var(--line); padding: 11px 0; }
 summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; color: var(--voice); font-weight: 500; font-size: 20px; line-height: 1; }
@@ -158,8 +158,8 @@ details p { color: var(--muted); margin: 10px 0 0; max-width: 40em; }
 
 /* ---------- footer */
 .foot { border-top: 1px solid var(--line); background: var(--surface); font-size: 14px; color: var(--muted); }
-.foot-in { padding-top: 28px; padding-bottom: 36px; }
-.foot p { margin: 0 0 8px; }
+.foot-in { padding-top: 16px; padding-bottom: 20px; }
+.foot p { margin: 0 0 6px; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
 .foot-links a { color: var(--muted); text-underline-offset: 3px; }
 .foot-links .link { color: var(--muted); }
@@ -176,23 +176,23 @@ dialog p { margin: 0 0 10px; }
 
 /* ---------- small screens */
 @media (max-width: 880px) {
-  .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 36px; padding-bottom: 48px; }
+  .hero { grid-template-columns: 1fr; gap: 22px; padding-top: 26px; padding-bottom: 30px; }
   h1 { max-width: 18ch; }
   .lede { font-size: 17px; }
   .faq-grid { grid-template-columns: 1fr; gap: 24px; }
-  .tile { padding: 20px 16px 18px; }
+  .tile { padding: 16px 14px; }
   .faq-grid { gap: 0; }
 }
 @media (max-width: 520px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
-  .hero { padding-top: 24px; gap: 20px; }
-  h1 { font-size: 30px; }
-  :lang(ml) h1 { font-size: 23px; max-width: none; }
-  .lede { font-size: 16px; margin: 12px 0 0; }
+  .hero { padding-top: 16px; gap: 14px; }
+  h1 { font-size: 27px; }
+  :lang(ml) h1 { font-size: 21px; max-width: none; }
+  .lede { font-size: 15px; margin: 8px 0 0; }
   .facts { display: none; }               /* repeated in "How it works" below; keeps the tool on screen */
-  .hero { padding-bottom: 32px; }
-  .wave { height: 64px; margin-bottom: 12px; }
-  .drop { padding: 20px 14px; }
+  .hero { padding-bottom: 22px; }
+  .wave { height: 52px; margin-bottom: 8px; }
+  .drop { padding: 14px 12px; }
   .name { font-size: 18px; }
   .slogan { font-size: 12px; }
   .mark { width: 32px; height: 32px; }
@@ -200,9 +200,9 @@ dialog p { margin: 0 0 10px; }
   .langs button { padding: 5px 9px; font-size: 13px; }
   .tool { padding: 14px; }
   .compare { grid-template-columns: 1fr; }
-  .steps { padding-top: 32px; padding-bottom: 32px; }
-  .steps h2, .faq h2 { font-size: 22px; margin-bottom: 16px; }
-  .faq { padding-top: 32px; }
+  .steps { padding-top: 22px; padding-bottom: 16px; }
+  .steps h2, .faq h2 { font-size: 19px; margin-bottom: 12px; }
+  .faq { padding-top: 10px; padding-bottom: 22px; }
   .tiles { gap: 8px; }
   .tile { padding: 16px 8px 14px; text-align: center; }
   .tile-ic { width: 40px; height: 40px; margin: 0 auto; }
@@ -219,7 +219,7 @@ dialog p { margin: 0 0 10px; }
 /* ---------- futuristic layer: glow, motion that means something */
 h1 { background: linear-gradient(180deg, #ffffff 35%, #d6ccff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .facts { grid-template-columns: max-content; }
-.facts li { padding: 7px 14px 7px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.facts li { padding: 5px 12px 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .hero-copy, .tool { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
 .tool { animation-delay: .12s; box-shadow: 0 0 0 1px rgba(167, 139, 250, .35), 0 2px 4px rgba(10, 4, 40, .2), 0 32px 80px -20px rgba(91, 63, 214, .75); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
