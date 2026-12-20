@@ -4,7 +4,7 @@
 //    multi-threaded WebAssembly, so the AI runs several times faster on the CPU.
 //    (Free static hosts such as GitHub Pages can't set these headers themselves.)
 
-const VERSION = 'remuz-web-1.3.4';
+const VERSION = 'remuz-web-1.4.0';
 // Only the small page itself is stored when someone visits. Everything else is
 // stored the first time it is actually used, so a visit costs very little data.
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'js/app.js'];
@@ -50,6 +50,7 @@ self.addEventListener('fetch', (event) => {
       if (fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
       return fresh;
     });
+    network.catch(() => {});                   // handled below; avoids noise when the saved copy wins
     try {
       // Wait up to 5 s for the network; if a saved copy exists, use it after that
       const slow = new Promise((resolve) => setTimeout(resolve, 5000)).then(saved);

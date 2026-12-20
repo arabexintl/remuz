@@ -34,7 +34,7 @@ const I18N = {
     faq4_q: "What happens to songs or nasheeds?",
     faq4_a: "Singing counts as voice, so the singing stays and only the instruments are removed. Speech over very loud music may sound a little thin in places.",
     footer: "ReMuz is free and open-source software by {org}.",
-    licences: "Licences", credits: "AI: Demucs by Meta", delete_model: "Delete the saved AI from this device",
+    licences: "Licences", credits: "AI: Demucs by Meta", delete_model: "Delete the saved AI from this device", delete_busy: "Finish or cancel the current file first.",
     deleted: "Deleted. ReMuz will ask before downloading it again.", nothing_saved: "Nothing is saved on this device.",
     consent_title: "Before the first use",
     consent_text: (n) => `ReMuz needs to download its AI once: about ${n} MB. After that it is saved on this device, works offline and uses no more data.`,
@@ -73,7 +73,7 @@ const I18N = {
     faq4_q: "പാട്ടുകൾക്കും നശീദുകൾക്കും എന്ത് സംഭവിക്കും?",
     faq4_a: "പാട്ട് സംസാരമായി കണക്കാക്കുന്നതിനാൽ പാട്ട് നിലനിൽക്കും, വാദ്യോപകരണങ്ങൾ മാത്രം നീക്കം ചെയ്യപ്പെടും. വളരെ ഉച്ചത്തിലുള്ള സംഗീതത്തിന് മുകളിലുള്ള സംസാരം ചിലയിടങ്ങളിൽ അൽപ്പം നേർത്തതായി തോന്നാം.",
     footer: "ReMuz, {org} ഒരുക്കിയ സൗജന്യ ഓപ്പൺ സോഴ്സ് സോഫ്റ്റ്‌വെയറാണ്.",
-    licences: "ലൈസൻസുകൾ", credits: "AI: Meta-യുടെ Demucs", delete_model: "ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ച AI നീക്കം ചെയ്യുക",
+    licences: "ലൈസൻസുകൾ", credits: "AI: Meta-യുടെ Demucs", delete_model: "ഈ ഉപകരണത്തിൽ സൂക്ഷിച്ച AI നീക്കം ചെയ്യുക", delete_busy: "ഇപ്പോഴത്തെ ഫയൽ പൂർത്തിയാകുന്നതുവരെ കാത്തിരിക്കുക, അല്ലെങ്കിൽ അത് റദ്ദാക്കുക.",
     deleted: "നീക്കം ചെയ്തു. വീണ്ടും ഡൗൺലോഡ് ചെയ്യുന്നതിനു മുമ്പ് ReMuz ചോദിക്കും.", nothing_saved: "ഈ ഉപകരണത്തിൽ ഒന്നും സൂക്ഷിച്ചിട്ടില്ല.",
     consent_title: "ആദ്യ ഉപയോഗത്തിന് മുമ്പ്",
     consent_text: (n) => `ReMuz-ന് അതിന്റെ AI ഒരു തവണ ഡൗൺലോഡ് ചെയ്യണം: ഏകദേശം ${n} MB. അതിനുശേഷം ഇത് ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കും; ഓഫ്‌ലൈനിലും പ്രവർത്തിക്കും, പിന്നീട് ഡാറ്റ ഉപയോഗിക്കില്ല.`,
@@ -112,7 +112,7 @@ const I18N = {
     faq4_q: "ماذا يحدث للأغاني والأناشيد؟",
     faq4_a: "يُعدّ الغناء صوتًا بشريًا، فيبقى الغناء وتُزال الآلات فقط. قد يبدو الكلام فوق موسيقى عالية جدًا ضعيفًا قليلًا في بعض المواضع.",
     footer: "ReMuz برنامج مجاني ومفتوح المصدر من {org}.",
-    licences: "التراخيص", credits: "الذكاء الاصطناعي: Demucs من Meta", delete_model: "حذف الذكاء الاصطناعي المحفوظ من هذا الجهاز",
+    licences: "التراخيص", credits: "الذكاء الاصطناعي: Demucs من Meta", delete_model: "حذف الذكاء الاصطناعي المحفوظ من هذا الجهاز", delete_busy: "انتظر حتى ينتهي الملف الحالي أو ألغِه أولًا.",
     deleted: "تم الحذف. سيستأذنك ReMuz قبل تنزيله مجددًا.", nothing_saved: "لا يوجد شيء محفوظ على هذا الجهاز.",
     consent_title: "قبل الاستخدام الأول",
     consent_text: (n) => `يحتاج ReMuz إلى تنزيل الذكاء الاصطناعي الخاص به مرة واحدة: نحو ${n} ميغابايت. بعد ذلك يُحفَظ على هذا الجهاز، ويعمل دون إنترنت، ولا يستهلك بيانات إضافية.`,
@@ -155,7 +155,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 }
 
 const supported = typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" &&
-  typeof AudioData !== "undefined" && typeof AudioEncoder !== "undefined" && typeof DecompressionStream !== "undefined";
+  typeof AudioData !== "undefined" && typeof AudioEncoder !== "undefined" && typeof DecompressionStream !== "undefined" &&
+  typeof HTMLDialogElement !== "undefined";
 if (!supported) $("unsupported").classList.remove("hidden");
 
 // ---------------------------------------------------------------- the waveform (music bars, voice inside)
@@ -185,7 +186,10 @@ let aiReady = false;        // the AI is downloaded (or the person agreed to dow
 function getWorker() {
   if (worker) return worker;
   worker = new Worker("js/worker.js", { type: "module" });
+  lastHeard = Date.now();
   worker.onmessage = ({ data }) => {
+    lastHeard = Date.now();
+    if (data.type === "alive") return;
     if (data.type === "device") { engine = data.provider; aiReady = true; renderEngine(); return; }
     if (data.type === "status") { pendingStatus?.(data.missing); pendingStatus = null; return; }
     if (data.type === "deleted") { showDeleted(); return; }
@@ -218,6 +222,19 @@ function getWorker() {
   };
   return worker;
 }
+
+// If the worker goes silent for 3 minutes while working, the browser has most likely
+// stopped it (usually because the device ran out of memory). Say so instead of waiting forever.
+let lastHeard = 0;
+setInterval(() => {
+  if (!running || !worker || Date.now() - lastHeard < 180000) return;
+  try { worker.terminate(); } catch { /* ignore */ }
+  worker.onerror?.({ message: "" });
+  if (jobs.some((j) => j.status === "error" && j.error === "failed" && !j.detail)) {
+    for (const j of jobs) if (j.status === "error" && j.error === "failed" && !j.detail) j.error = "memory";
+    render();
+  }
+}, 15000);
 
 function askWorker(type) {
   return new Promise((resolve) => { pendingStatus = resolve; getWorker().postMessage({ type }); });
@@ -411,7 +428,8 @@ $("clear").onclick = () => {
   render();
 };
 $("deleteModel").onclick = () => {
-  if (running) return;
+  const note = $("deleted");
+  if (running) { note.textContent = t("delete_busy"); note.classList.remove("hidden"); return; }
   getWorker().postMessage({ type: "delete" });
 };
 window.addEventListener("beforeunload", (e) => { if (running) { e.preventDefault(); e.returnValue = ""; } });

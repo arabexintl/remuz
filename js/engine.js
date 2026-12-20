@@ -51,7 +51,7 @@ export async function separateVoice({ ort, session, track, stats, emit, onProgre
   const mixL = new Float32Array(seg), mixR = new Float32Array(seg);
   const started = Date.now();
 
-  const flush = (upTo) => {              // everything before `upTo` is final
+  const flush = async (upTo) => {        // everything before `upTo` is final
     const n = upTo - base;
     if (n <= 0) return;
     const l = new Float32Array(n), r = new Float32Array(n);
@@ -60,17 +60,17 @@ export async function separateVoice({ ort, session, track, stats, emit, onProgre
       l[i] = (accL[i] / w) * std + mean;
       r[i] = (accR[i] / w) * std + mean;
     }
-    emit(l, r);
     accL.copyWithin(0, n); accL.fill(0, span - n);
     accR.copyWithin(0, n); accR.fill(0, span - n);
     accW.copyWithin(0, n); accW.fill(0, span - n);
     base = upTo;
+    await emit(l, r);                    // waits while the encoder catches up
   };
 
   for (let k = 0; k < offsets.length; k++) {
     if (isCancelled()) throw new Error('cancelled');
     const off = offsets[k];
-    flush(off);
+    await flush(off);
     const chunkLen = Math.min(seg, total - off);
     // TensorChunk.padded(): centre the chunk, filling with real neighbours or zeros
     const delta = seg - chunkLen;
@@ -111,7 +111,7 @@ export async function separateVoice({ ort, session, track, stats, emit, onProgre
     const elapsed = (Date.now() - started) / 1000;
     onProgress(done, done > 0 ? (elapsed / done) * (1 - done) : null);
   }
-  flush(total);
+  await flush(total);
 }
 
 async function tensorData(t) {

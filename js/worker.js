@@ -24,8 +24,10 @@ let model = null;          // { session, provider }
 let cancelled = false;
 let encodersReady = null;
 let forceCpu = false;      // set by ?engine=cpu on the page, for troubleshooting
+let gpuFailed = false;     // the graphics card failed once: use the processor from then on
 
 const post = (msg, transfer) => self.postMessage(msg, transfer || []);
+setInterval(() => post({ type: 'alive' }), 10000);   // lets the page notice if this worker is killed
 class UserError extends Error { constructor(code, detail = '') { super(detail || code); this.code = code; this.detail = detail; } }
 
 self.onmessage = async ({ data }) => {
@@ -36,6 +38,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (data.type === 'delete') {
+    try { await model?.session.release(); } catch { /* ignore */ }
     model = null;
     try { await caches.delete(MODEL.cache); } catch { /* ignore */ }
     post({ type: 'deleted' });
@@ -43,9 +46,19 @@ self.onmessage = async ({ data }) => {
   }
   if (data.type === 'job') {
     cancelled = false;
-    forceCpu = !!data.forceCpu;
+    forceCpu = !!data.forceCpu || gpuFailed;
     try {
-      const result = await runJob(data);
+      let result;
+      try {
+        result = await runJob(data);
+      } catch (e) {
+        if (cancelled || e.code || model?.provider !== 'webgpu') throw e;
+        // The graphics card failed (driver problem, lost device, too little GPU memory):
+        // switch to the processor for the rest of this visit and try the file again.
+        try { await model.session.release(); } catch { /* ignore */ }
+        model = null; forceCpu = true; gpuFailed = true;
+        result = await runJob(data);
+      }
       post({ type: 'done', id: data.id, ...result }, [result.buffer]);
     } catch (e) {
       const code = cancelled ? 'cancelled' : (e.code || 'failed');
@@ -89,7 +102,7 @@ async function getManifest(cache) {
 /** The files the AI needs: [{url, size, sha256?}] */
 function needed(manifest) {
   return [
-    { url: MODEL.runtime, size: MODEL.runtimeSize },
+    { url: MODEL.runtime, size: MODEL.runtimeSize, sha256: MODEL.runtimeSha256 },
     { url: MODEL.base + manifest.graph.file, size: manifest.graph.size, sha256: manifest.graph.sha256 },
     ...manifest.parts.map((p) => ({ url: MODEL.base + p.file, size: p.size, sha256: p.sha256 })),
   ];
@@ -138,7 +151,8 @@ async function downloadAll(id, cache, files) {
       const i = next++, f = files[i];
       const saved = cache ? await cache.match(f.url) : null;
       let buf = saved ? new Uint8Array(await saved.arrayBuffer()) : null;
-      if (!buf || buf.length !== f.size) {
+      if (buf && (buf.length !== f.size || (f.sha256 && (await hex(buf)) !== f.sha256))) buf = null;   // damaged copy
+      if (!buf) {
         buf = await fetchFile(f);
         try { await cache?.put(f.url, new Response(buf)); } catch { /* storage full: still works, just not offline */ }
       }
@@ -153,10 +167,7 @@ async function downloadAll(id, cache, files) {
 }
 
 /** Rebuilds the float32 weights from int8 values and per-channel scales. */
-function rebuildWeights(manifest, pieces) {
-  const blob = new Uint8Array(manifest.blob_size);
-  let at = 0;
-  for (const p of pieces) { blob.set(p, at); at += p.length; }
+function rebuildWeights(manifest, blob) {
   const fp32 = new Float32Array(manifest.fp32_size / 4);
   for (const t of manifest.tensors) {
     const q = new Int8Array(blob.buffer, t.q, t.rows * t.cols);
@@ -168,6 +179,29 @@ function rebuildWeights(manifest, pieces) {
     }
   }
   return new Uint8Array(fp32.buffer);
+}
+
+async function buildSession(manifest, files) {
+  // Peak memory matters on phones: each compressed piece is unpacked straight into
+  // one buffer and released right away; the 8-bit buffer is dropped once the
+  // float32 weights exist, and those are dropped once the AI has copied them.
+  ort.env.wasm.wasmBinary = (await gunzip(files[0])).buffer;
+  files[0] = null;
+  const graph = await gunzip(files[1]);
+  files[1] = null;
+  let blob = new Uint8Array(manifest.blob_size), at = 0;
+  for (let i = 2; i < files.length; i++) {
+    const piece = await gunzip(files[i]);
+    files[i] = null;
+    blob.set(piece, at); at += piece.length;
+  }
+  let weights = rebuildWeights(manifest, blob);
+  blob = null;
+  const useGpu = !forceCpu && await hasRealGpu();
+  const session = await createSession(ort, graph, useGpu ? ['webgpu', 'wasm'] : ['wasm'],
+    { externalData: [{ path: manifest.weights_file, data: weights }] });
+  weights = null;
+  return session;
 }
 
 async function loadModel(id) {
@@ -184,16 +218,16 @@ async function loadModel(id) {
   }
   post({ type: 'progress', id, stage: 'model', progress: 100 });
   try {
-    const [runtimeGz, graphGz, ...parts] = files;
-    ort.env.wasm.wasmBinary = (await gunzip(runtimeGz)).buffer;
-    const graph = await gunzip(graphGz);
-    const pieces = [];
-    for (const p of parts) pieces.push(await gunzip(p));
-    const weights = rebuildWeights(manifest, pieces);
-    const providers = (await hasRealGpu()) ? ['webgpu', 'wasm'] : ['wasm'];
-    model = await createSession(ort, graph, providers, { externalData: [{ path: manifest.weights_file, data: weights }] });
+    model = await buildSession(manifest, files);
   } catch (e) {
-    throw new UserError(/memory|alloc/i.test(String(e?.message || e)) ? 'memory' : 'failed', String(e?.message || e).slice(0, 200));
+    const msg = String(e?.message || e);
+    // Out of memory: keep the saved AI. Anything else: the saved copy may be bad,
+    // so remove it and the next try downloads a fresh one.
+    if (/memory|alloc/i.test(msg)) throw new UserError('memory', msg.slice(0, 200));
+    try { await caches.delete(MODEL.cache); } catch { /* ignore */ }
+    throw new UserError('failed', msg.slice(0, 200));
+  } finally {
+    files = null;
   }
   post({ type: 'device', provider: model.provider });
   return model;
@@ -341,13 +375,12 @@ async function runJob({ id, file, format }) {
   })();
 
   let written = 0;
-  const pending = [];
   const writeVoice = (async () => {
     await separateVoice({
       ort, session, track, stats,
       isCancelled: () => cancelled,
       onProgress: (p, eta) => post({ type: 'progress', id, stage: 'removing', progress: Math.round(p * 100), eta }),
-      emit: (l, r) => {
+      emit: async (l, r) => {
         const data = new Float32Array(l.length * 2);
         for (let i = 0; i < l.length; i++) {
           data[i] = Math.max(-1, Math.min(1, l[i]));
@@ -355,10 +388,9 @@ async function runJob({ id, file, format }) {
         }
         const sample = new AudioSample({ data, format: 'f32-planar', numberOfChannels: 2, sampleRate: SR, timestamp: firstTs + written / SR });
         written += l.length;
-        pending.push(audioSource.add(sample).finally(() => sample.close()));
+        try { await audioSource.add(sample); } finally { sample.close(); }
       },
     });
-    await Promise.all(pending);
     audioSource.close();
   })();
 

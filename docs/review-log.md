@@ -19,3 +19,23 @@ Automatic reviews (twice a day in December 2026, weekly afterwards). Newest last
 
 **Ideas for later (not done)**
 - "Delete the saved AI" does nothing while a file is processing; it could say why.
+
+## 2026-12-20 (deep review, by request)
+
+**Checked:** all code (worker, engine, DSP, resampler, page logic, service worker, HTML/CSS), plus new browser tests for risky cases.
+
+**Fixed**
+- Lower peak memory while the AI is prepared: compressed pieces are unpacked straight into one buffer and every copy is released as soon as it is used (previously about five copies of the model were in memory at once — a crash risk on phones).
+- Damaged saved AI: saved pieces are now checksum-verified on every load and silently re-downloaded if damaged; if building the AI fails for any reason other than memory, the saved copy is removed so "Try again" starts clean.
+- Graphics-card failure during a file now falls back to the processor automatically and retries the file.
+- Back-pressure: the voice waits for the encoder, so audio no longer piles up in memory on long videos.
+- Watchdog: if the browser kills the worker (usually out of memory), the page says so after 3 minutes instead of waiting forever (the worker sends a heartbeat every 10 s).
+- "Delete the saved AI" now explains why it can't run while a file is processing (all three languages).
+- Content-Security-Policy added: only the site's own code can run; nothing loads from other sites.
+- AI runtime file now has a checksum in js/config.js; the tests check that size and checksum match the shipped file (protects future library upgrades).
+- Older browsers without <dialog> get the "browser too old" notice instead of breaking.
+- Service worker: no unhandled background errors when the saved copy wins.
+
+**New tests (30 total):** runtime/config match, model pieces match manifest, cancel mid-file, next file after cancel, damaged saved piece repairs itself, fully offline after first use, delete-while-busy message.
+
+**Result:** 30/30 passed (voice quality 17.9 dB, no page errors under the new security policy).
