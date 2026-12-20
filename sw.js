@@ -4,7 +4,7 @@
 //    multi-threaded WebAssembly, so the AI runs several times faster on the CPU.
 //    (Free static hosts such as GitHub Pages can't set these headers themselves.)
 
-const VERSION = 'remuz-web-1.4.0';
+const VERSION = 'remuz-web-1.4.1';
 // Only the small page itself is stored when someone visits. Everything else is
 // stored the first time it is actually used, so a visit costs very little data.
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'js/app.js'];

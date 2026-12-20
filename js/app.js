@@ -11,7 +11,7 @@ const I18N = {
     unsupported_browser: "This browser is too old for ReMuz. Please use the latest Chrome, Edge, Firefox or Safari.",
     files: "Your files", clear: "Clear finished",
     st_waiting: "Waiting", st_model: "Downloading the AI (first time only)", st_reading: "Reading audio",
-    st_removing: "Removing music", st_saving: "Saving", st_done: "Done", st_error: "Didn't work", st_cancelled: "Cancelled",
+    st_removing: "Removing music", st_switching: "Switching to the processor", st_saving: "Saving", st_done: "Done", st_error: "Didn't work", st_cancelled: "Cancelled",
     cancel: "Cancel", download: "Download", compare: "Compare", original: "Original", voice: "Voice only", retry: "Try again",
     min_left: (n) => (n < 1 ? "less than a minute left" : `about ${n} min left`),
     e_no_audio: "This file has no sound.", e_unreadable: "This file can't be opened. Choose a video or audio file.",
@@ -50,7 +50,7 @@ const I18N = {
     unsupported_browser: "ഈ ബ്രൗസർ ReMuz-ന് പഴയതാണ്. ഏറ്റവും പുതിയ Chrome, Edge, Firefox അല്ലെങ്കിൽ Safari ഉപയോഗിക്കുക.",
     files: "നിങ്ങളുടെ ഫയലുകൾ", clear: "പൂർത്തിയായവ നീക്കുക",
     st_waiting: "കാത്തിരിക്കുന്നു", st_model: "AI ഡൗൺലോഡ് ചെയ്യുന്നു (ആദ്യതവണ മാത്രം)", st_reading: "ഓഡിയോ വായിക്കുന്നു",
-    st_removing: "സംഗീതം നീക്കം ചെയ്യുന്നു", st_saving: "സേവ് ചെയ്യുന്നു", st_done: "പൂർത്തിയായി", st_error: "നടന്നില്ല", st_cancelled: "റദ്ദാക്കി",
+    st_removing: "സംഗീതം നീക്കം ചെയ്യുന്നു", st_switching: "പ്രോസസറിലേക്ക് മാറുന്നു", st_saving: "സേവ് ചെയ്യുന്നു", st_done: "പൂർത്തിയായി", st_error: "നടന്നില്ല", st_cancelled: "റദ്ദാക്കി",
     cancel: "റദ്ദാക്കുക", download: "ഡൗൺലോഡ്", compare: "താരതമ്യം ചെയ്യുക", original: "യഥാർത്ഥം", voice: "സംസാരം മാത്രം", retry: "വീണ്ടും ശ്രമിക്കുക",
     min_left: (n) => (n < 1 ? "ഒരു മിനിറ്റിൽ താഴെ ബാക്കി" : `ഏകദേശം ${n} മിനിറ്റ് ബാക്കി`),
     e_no_audio: "ഈ ഫയലിൽ ശബ്ദമില്ല.", e_unreadable: "ഈ ഫയൽ തുറക്കാൻ കഴിയുന്നില്ല. ഒരു വീഡിയോ അല്ലെങ്കിൽ ഓഡിയോ ഫയൽ തിരഞ്ഞെടുക്കുക.",
@@ -89,7 +89,7 @@ const I18N = {
     unsupported_browser: "هذا المتصفح قديم ولا يدعم ReMuz. يُرجى استخدام أحدث إصدار من Chrome أو Edge أو Firefox أو Safari.",
     files: "ملفاتك", clear: "مسح المكتملة",
     st_waiting: "في الانتظار", st_model: "تنزيل الذكاء الاصطناعي (في المرة الأولى فقط)", st_reading: "قراءة الصوت",
-    st_removing: "جارٍ إزالة الموسيقى", st_saving: "جارٍ الحفظ", st_done: "تم", st_error: "لم ينجح", st_cancelled: "أُلغي",
+    st_removing: "جارٍ إزالة الموسيقى", st_switching: "التحويل إلى المعالج", st_saving: "جارٍ الحفظ", st_done: "تم", st_error: "لم ينجح", st_cancelled: "أُلغي",
     cancel: "إلغاء", download: "تنزيل", compare: "قارِن", original: "الأصلي", voice: "الكلام فقط", retry: "إعادة المحاولة",
     min_left: (n) => (n < 1 ? "أقل من دقيقة متبقية" : `نحو ${n} دقيقة متبقية`),
     e_no_audio: "لا يحتوي هذا الملف على صوت.", e_unreadable: "تعذّر فتح هذا الملف. اختر ملف فيديو أو صوت.",
@@ -196,7 +196,9 @@ function getWorker() {
     const job = jobs.find((j) => j.id === data.id);
     if (!job) return;
     if (data.type === "progress") {
-      Object.assign(job, { stage: data.stage, progress: data.progress, eta: data.eta ?? null, mb: data.mb || null });
+      if (data.stage !== job.stage) job.since = Date.now();
+      Object.assign(job, { stage: data.stage, progress: data.progress, eta: data.eta ?? null, mb: data.mb || null,
+        part: data.part ?? job.part, parts: data.parts ?? job.parts });
     } else if (data.type === "done") {
       const blob = new Blob([data.buffer], { type: data.mime });
       const base = job.name.replace(/\.[^.]+$/, "");
@@ -222,6 +224,8 @@ function getWorker() {
   };
   return worker;
 }
+
+setInterval(() => { if (running) render(); }, 1000);   // keeps the timer moving
 
 // If the worker goes silent for 3 minutes while working, the browser has most likely
 // stopped it (usually because the device ran out of memory). Say so instead of waiting forever.
@@ -273,7 +277,7 @@ async function next() {
     return;
   }
   running = job;
-  Object.assign(job, { status: "running", stage: "reading", progress: 0 });
+  Object.assign(job, { status: "running", stage: "reading", progress: 0, since: Date.now(), part: 0, parts: 0 });
   getWorker().postMessage({ type: "job", id: job.id, file: job.file, format: $("format").value,
     forceCpu: new URLSearchParams(location.search).get("engine") === "cpu" });
   render();
@@ -310,9 +314,14 @@ function itemHTML(j) {
   if (busy) {
     let right = "";
     if (j.status === "running") {
+      const secs = Math.max(0, Math.floor((Date.now() - (j.since || Date.now())) / 1000));
+      const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
       if (j.stage === "model" && j.mb) right = `${j.mb[0]} / ${j.mb[1]} MB`;
-      else if (j.stage === "removing" && j.eta != null) right = t("min_left", Math.round(j.eta / 60));
-      else right = j.progress + "%";
+      else if (j.stage === "removing") {
+        // Always show something moving: the part being worked on and the time so far
+        const parts = j.parts ? `${Math.min((j.part || 0) + 1, j.parts)} / ${j.parts} · ` : "";
+        right = j.eta != null ? `${parts}${t("min_left", Math.round(j.eta / 60))}` : `${parts}${clock}`;
+      } else right = j.progress + "%";
     }
     body = `<div class="bar"><div style="width:${j.status === "running" ? j.progress : 0}%"></div></div>
       ${j.status === "running" ? `<div class="meta"><span>${t("st_" + j.stage)}</span><span>${right}</span></div>` : ""}`;
@@ -349,7 +358,8 @@ function render() {
   const list = $("list");
   for (const j of jobs) {
     const el = list.querySelector(`.item[data-id="${j.id}"]`);
-    const sig = `${j.status}|${j.stage}|${j.progress}|${j.eta}|${j.mb}|${lang}`;
+    const tick = j.status === "running" && j.stage === "removing" && j.eta == null ? Math.floor(Date.now() / 1000) : 0;
+    const sig = `${j.status}|${j.stage}|${j.progress}|${j.eta}|${j.mb}|${j.part}|${lang}|${tick}`;
     if (el && el.dataset.sig === sig) continue;
     const tmp = document.createElement("div");
     tmp.innerHTML = itemHTML(j);

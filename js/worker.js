@@ -55,8 +55,10 @@ self.onmessage = async ({ data }) => {
         if (cancelled || e.code || model?.provider !== 'webgpu') throw e;
         // The graphics card failed (driver problem, lost device, too little GPU memory):
         // switch to the processor for the rest of this visit and try the file again.
-        try { await model.session.release(); } catch { /* ignore */ }
+        const old = model.session;
         model = null; forceCpu = true; gpuFailed = true;
+        await Promise.race([old.release().catch(() => {}), sleep(2000)]);
+        post({ type: 'progress', id: data.id, stage: 'switching', progress: 0 });
         result = await runJob(data);
       }
       post({ type: 'done', id: data.id, ...result }, [result.buffer]);
@@ -236,13 +238,19 @@ async function loadModel(id) {
 /** True only for a hardware GPU: software stand-ins (SwiftShader etc.) are far slower than the CPU path. */
 async function hasRealGpu() {
   if (forceCpu || !('gpu' in navigator)) return false;
+  // Phones and tablets: their graphics chips are far too weak for this AI, and
+  // "Desktop site" mode hides the phone from the user agent, so also look at the
+  // touch screen and the chip maker.
+  const ua = navigator.userAgent || '';
+  if (navigator.userAgentData?.mobile || /Android|iPhone|iPad|Mobile/i.test(ua)) return false;
+  if (navigator.maxTouchPoints > 1 && /Linux|Mac/i.test(ua) && !/Windows|CrOS/i.test(ua)) return false;
   try {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) return false;
     const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : {});
     if (adapter.isFallbackAdapter || info.isFallbackAdapter) return false;
     const name = `${info.vendor || ''} ${info.architecture || ''} ${info.device || ''} ${info.description || ''}`.toLowerCase();
-    return !/swiftshader|llvmpipe|software|basic render/.test(name);
+    return !/swiftshader|llvmpipe|software|basic render|arm|mali|qualcomm|adreno|img-tec|imagination|powervr|samsung|xclipse/.test(name);
   } catch { return false; }
 }
 
@@ -330,7 +338,7 @@ async function runJob({ id, file, format }) {
 
   const [{ session }] = await Promise.all([loadModel(id), ensureEncoders()]);
   const { track, stats, firstTs } = await decodeAudio(audioTrack, duration, id);
-  post({ type: 'progress', id, stage: 'removing', progress: 0, eta: null });
+  post({ type: 'progress', id, stage: 'removing', progress: 0, eta: null, part: 0, parts: Math.max(1, Math.ceil(track.length / (0.75 * 343980))) });
 
   // ---- choose the output container and audio codec
   let outFormat, audioCodec, ext, mime;
@@ -379,7 +387,8 @@ async function runJob({ id, file, format }) {
     await separateVoice({
       ort, session, track, stats,
       isCancelled: () => cancelled,
-      onProgress: (p, eta) => post({ type: 'progress', id, stage: 'removing', progress: Math.round(p * 100), eta }),
+      firstPartLimitMs: model.provider === 'webgpu' ? 45000 : 0,
+      onProgress: (p, eta, part, parts) => post({ type: 'progress', id, stage: 'removing', progress: Math.round(p * 100), eta, part, parts }),
       emit: async (l, r) => {
         const data = new Float32Array(l.length * 2);
         for (let i = 0; i < l.length; i++) {

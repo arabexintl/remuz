@@ -39,3 +39,16 @@ Automatic reviews (twice a day in December 2026, weekly afterwards). Newest last
 **New tests (30 total):** runtime/config match, model pieces match manifest, cancel mid-file, next file after cancel, damaged saved piece repairs itself, fully offline after first use, delete-while-busy message.
 
 **Result:** 30/30 passed (voice quality 17.9 dB, no page errors under the new security policy).
+
+## 2026-12-20 (evening) — fix for "stuck at Removing music 0%" on a phone
+
+**Reported by Althaf:** on an Android phone (in "Desktop site" mode) ReMuz said "Using your graphics card" and stayed at "Removing music 0%" for a long time.
+
+**Cause:** the phone's graphics chip (WebGPU) is far too weak for this AI; the first 7.8 s part never finished. The worker's heartbeat kept running, so the 3-minute watchdog never fired, and progress only moves after each finished part, so nothing on screen changed.
+
+**Fixed**
+- Phones and tablets always use the processor, including in "Desktop site" mode (touch screen + non-Windows desktop user agent) and when the chip maker is a mobile one (ARM/Mali, Qualcomm/Adreno, PowerVR, Samsung).
+- On any graphics chip, if the first part takes longer than 45 s, ReMuz abandons it and redoes the file on the processor automatically ("Switching to the processor"). Tested with a simulated chip that never answers.
+- Progress now always moves: part counter and a running timer ("1 / 120 · 1:24"), then minutes left once known.
+
+**Result:** 30/30 passed.

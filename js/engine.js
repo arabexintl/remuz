@@ -31,7 +31,7 @@ export async function createSession(ort, modelBytes, providers, extra = {}) {
  * stats: { mean, std } of the mono mix over the whole track
  * emit(left, right): receives finished voice audio in order, piece by piece
  */
-export async function separateVoice({ ort, session, track, stats, emit, onProgress, isCancelled }) {
+export async function separateVoice({ ort, session, track, stats, emit, onProgress, isCancelled, firstPartLimitMs = 0 }) {
   const total = track.length;
   const seg = SEGMENT;
   const stride = Math.floor((1 - OVERLAP) * seg);
@@ -87,10 +87,17 @@ export async function separateVoice({ ort, session, track, stats, emit, onProgre
     const mag = spec(mixL, mixR);
     const mixData = new Float32Array(2 * seg);
     mixData.set(mixL, 0); mixData.set(mixR, seg);
-    const out = await session.run({
+    let run = session.run({
       [inMix]: new ort.Tensor('float32', mixData, [1, 2, seg]),
       [inMag]: new ort.Tensor('float32', mag, [1, 4, FREQS, FRAMES]),
     });
+    if (k === 0 && firstPartLimitMs > 0) {
+      // A weak or stuck graphics chip can take minutes (or forever) per part.
+      // Give up on it quickly so the caller can switch to the processor.
+      run = Promise.race([run, new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('graphics chip too slow')), firstPartLimitMs))]);
+    }
+    const out = await run;
     const freq = await tensorData(out[freqName]);
     const time = await tensorData(out[timeName]);
     const per = 4 * FREQS * FRAMES;
@@ -109,7 +116,7 @@ export async function separateVoice({ ort, session, track, stats, emit, onProgre
     }
     const done = (k + 1) / offsets.length;
     const elapsed = (Date.now() - started) / 1000;
-    onProgress(done, done > 0 ? (elapsed / done) * (1 - done) : null);
+    onProgress(done, done > 0 ? (elapsed / done) * (1 - done) : null, k + 1, offsets.length);
   }
   await flush(total);
 }
