@@ -198,18 +198,22 @@ function getWorker() {
       const base = job.name.replace(/\.[^.]+$/, "");
       Object.assign(job, { status: "done", stage: "done", url: URL.createObjectURL(blob),
         outName: `${base} - voice only.${data.ext}`, isVideo: data.isVideo });
+      announce(job);
       running = null; next();
     } else if (data.type === "error") {
       let code = data.code;
       if (code === "failed" && /memory|allocation|RangeError/i.test(data.detail || "")) code = "memory";
       Object.assign(job, code === "cancelled" ? { status: "cancelled", stage: "cancelled" }
         : { status: "error", stage: "error", error: code, detail: code === "failed" ? data.detail : "" });
+      announce(job);
       running = null; next();
     }
     render();
   };
   worker.onerror = (e) => {
-    if (running) Object.assign(running, { status: "error", stage: "error", error: "failed", detail: e.message || "" });
+    // A crash must not leave a pending question unanswered (the queue would wait forever)
+    if (pendingStatus) { pendingStatus(null); pendingStatus = null; }
+    if (running) { Object.assign(running, { status: "error", stage: "error", error: "failed", detail: e.message || "" }); announce(running); }
     worker = null; running = null; render(); next();
   };
   return worker;
@@ -270,6 +274,12 @@ function cancel(id) {
   if (!job) return;
   if (job.status === "queued") { Object.assign(job, { status: "cancelled", stage: "cancelled" }); render(); }
   else if (job.status === "running") worker?.postMessage({ type: "cancel" });
+}
+
+/** Tells screen-reader users when a file finishes or stops. */
+function announce(j) {
+  const msg = j.status === "done" ? t("st_done") : j.status === "cancelled" ? t("st_cancelled") : `${t("st_error")}: ${t("e_" + j.error)}`;
+  $("announce").textContent = `${j.name}: ${msg}`;
 }
 
 // ---------------------------------------------------------------- rendering

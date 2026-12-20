@@ -44,6 +44,7 @@ body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.55; 
 :lang(ml) body, body:lang(ml) { line-height: 1.75; }
 .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--voice) 55%, transparent); outline-offset: 2px; border-radius: 6px; }
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 a { color: var(--voice); }
