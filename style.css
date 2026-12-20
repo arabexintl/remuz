@@ -20,8 +20,10 @@
   --music: #d3cfdc;
   --err: #c0392b;
   --err-soft: #fbeceb;
-  --band: #3b25a6;
+  --band: #180d4a;
   --band-glow: #6a4ee6;
+  --aurora-a: rgba(124, 92, 255, .55);
+  --aurora-b: rgba(79, 209, 255, .22);
   --on-band: #ffffff;
   --on-band-soft: #d9d1ff;
   --radius-lg: 16px;
@@ -32,7 +34,7 @@
   :root {
     --ink: #ecebf0; --paper: #141318; --surface: #1d1c23; --voice: #8b74f0; --voice-strong: #9d89f3;
     --voice-soft: #2a2640; --line: #2e2c36; --muted: #a29fae; --music: #3a3846; --err: #e5675a; --err-soft: #3a2020;
-    --band: #241764; --band-glow: #3f2aa8;
+    --band: #110838; --band-glow: #4a32c0;
   }
 }
 
@@ -47,7 +49,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 a { color: var(--voice); }
 
 /* ---------- top bar + purple banner */
-.topbar { background: var(--band); }
+.topbar { background: var(--band); border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--on-band); text-decoration: none; }
 .mark { width: 36px; height: 36px; flex: none; }
@@ -59,9 +61,22 @@ a { color: var(--voice); }
 .langs { display: flex; gap: 2px; padding: 3px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; }
 .langs button { font: inherit; font-size: 14px; border: 0; background: none; color: rgba(255, 255, 255, .8); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
 .langs button.on { background: #fff; color: var(--band); font-weight: 600; }
-.band { background: radial-gradient(640px 300px at 72% 58%, var(--band-glow) 0%, transparent 72%), var(--band); color: var(--on-band); }
-[dir="rtl"] .band { background: radial-gradient(640px 300px at 28% 58%, var(--band-glow) 0%, transparent 72%), var(--band); }
-@media (max-width: 880px) { .band, [dir="rtl"] .band { background: radial-gradient(420px 260px at 50% 75%, var(--band-glow) 0%, transparent 72%), var(--band); } }
+.band { position: relative; overflow: hidden; isolation: isolate; background: var(--band); color: var(--on-band); }
+/* Slowly drifting aurora behind the hero */
+.band::before { content: ""; position: absolute; inset: -20% -10%; z-index: -2;
+  background: radial-gradient(38% 46% at 72% 52%, var(--aurora-a), transparent 70%),
+              radial-gradient(30% 40% at 28% 78%, var(--aurora-b), transparent 70%),
+              radial-gradient(26% 34% at 90% 92%, rgba(124, 92, 255, .30), transparent 70%);
+  will-change: transform; animation: aurora 22s ease-in-out infinite alternate; }
+/* Faint dot grid, fading out towards the bottom */
+.band::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, .10) 1px, transparent 1.2px); background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-4%, 3%, 0) scale(1.06); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.02); }
+}
 .band :focus-visible { outline-color: rgba(255, 255, 255, .7); }
 
 /* ---------- hero */
@@ -197,4 +212,45 @@ dialog p { margin: 0 0 10px; }
   .langs button { padding: 4px 7px; font-size: 12px; }
   .topbar-in { gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- futuristic layer: glow, motion that means something */
+h1 { background: linear-gradient(180deg, #ffffff 35%, #d6ccff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.facts { grid-template-columns: max-content; }
+.facts li { padding: 7px 14px 7px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hero-copy, .tool { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+.tool { animation-delay: .12s; box-shadow: 0 0 0 1px rgba(167, 139, 250, .35), 0 2px 4px rgba(10, 4, 40, .2), 0 32px 80px -20px rgba(91, 63, 214, .75); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* The waveform breathes like a live audio meter */
+.wave rect { transform-box: fill-box; transform-origin: center; }
+.wave .m { animation: eq 1.5s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.wave .v { animation: talk 1.1s ease-in-out infinite alternate; animation-delay: var(--d2, 0s); }
+@keyframes eq { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
+@keyframes talk { from { transform: scaleY(.6); } to { transform: scaleY(1.08); } }
+
+.btn.primary { background: linear-gradient(135deg, #7a5cff 0%, var(--voice) 60%, #4a31bd 100%); border-color: transparent; transition: box-shadow .2s, transform .2s; }
+.btn.primary:hover { background: linear-gradient(135deg, #8a70ff 0%, #6a4ee6 60%, var(--voice) 100%); box-shadow: 0 0 0 4px rgba(122, 92, 255, .18), 0 10px 28px -8px rgba(91, 63, 214, .8); transform: translateY(-1px); }
+.drop { transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.drop:hover, .drop.over { box-shadow: inset 0 0 0 1px rgba(122, 92, 255, .25), 0 0 32px -8px rgba(122, 92, 255, .45); }
+
+/* Progress bar shimmers while ReMuz is working */
+.bar > div { background: linear-gradient(90deg, var(--voice) 0%, #8a70ff 40%, #4fd1ff 50%, #8a70ff 60%, var(--voice) 100%); background-size: 220% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+
+/* Steps: glowing rings */
+.steps li::before { background: var(--surface); box-shadow: 0 0 0 6px var(--voice-soft), 0 0 24px -4px rgba(122, 92, 255, .5); }
+
+/* Demo: a small meter that moves while its clip plays */
+.clip figcaption::before { display: none; }
+.meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.meter i { width: 3px; height: 30%; border-radius: 2px; background: var(--music); }
+.clip.after .meter i { background: var(--voice); }
+.clip.playing .meter i { animation: meter .9s ease-in-out infinite alternate; }
+.clip.playing .meter i:nth-child(2) { animation-delay: -.3s; } .clip.playing .meter i:nth-child(3) { animation-delay: -.6s; } .clip.playing .meter i:nth-child(4) { animation-delay: -.15s; }
+@keyframes meter { from { height: 20%; } to { height: 100%; } }
+.clip { transition: box-shadow .3s, border-color .3s; }
+.clip.playing { box-shadow: 0 0 0 1px rgba(122, 92, 255, .35), 0 12px 32px -12px rgba(91, 63, 214, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

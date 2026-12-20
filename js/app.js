@@ -175,8 +175,9 @@ if (!supported) $("unsupported").classList.remove("hidden");
     const music = 22 + rnd() * 70;
     const env = Math.sin((i / (n - 1)) * Math.PI);
     const voice = 6 + env * (14 + 26 * Math.abs(Math.sin(i * 0.55)));
-    html += `<rect class="m" x="${x.toFixed(1)}" y="${(48 - music / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${music.toFixed(1)}" rx="${(bw / 2).toFixed(1)}"/>`;
-    html += `<rect class="v" x="${x.toFixed(1)}" y="${(48 - voice / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${voice.toFixed(1)}" rx="${(bw / 2).toFixed(1)}"/>`;
+    const d = (-rnd() * 1.5).toFixed(2), d2 = (-((i * 0.09) % 1.1)).toFixed(2);   // staggered motion
+    html += `<rect class="m" style="--d:${d}s" x="${x.toFixed(1)}" y="${(48 - music / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${music.toFixed(1)}" rx="${(bw / 2).toFixed(1)}"/>`;
+    html += `<rect class="v" style="--d2:${d2}s" x="${x.toFixed(1)}" y="${(48 - voice / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${voice.toFixed(1)}" rx="${(bw / 2).toFixed(1)}"/>`;
   }
   svg.innerHTML = html;
 })();
@@ -412,8 +413,12 @@ $("deleteModel").onclick = () => {
 window.addEventListener("beforeunload", (e) => { if (running) { e.preventDefault(); e.returnValue = ""; } });
 
 // Only one demo clip plays at a time
-document.querySelectorAll(".demo audio").forEach((a) => a.addEventListener("play", () => {
-  document.querySelectorAll(".demo audio").forEach((o) => { if (o !== a) o.pause(); });
-}));
+document.querySelectorAll(".demo audio").forEach((a) => {
+  a.addEventListener("play", () => {
+    document.querySelectorAll(".demo audio").forEach((o) => { if (o !== a) o.pause(); });
+    a.closest(".clip").classList.add("playing");
+  });
+  ["pause", "ended"].forEach((ev) => a.addEventListener(ev, () => a.closest(".clip").classList.remove("playing")));
+});
 
 applyLang();
