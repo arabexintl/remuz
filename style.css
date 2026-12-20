@@ -132,17 +132,6 @@ select { font: inherit; font-size: 14px; color: var(--ink); background: var(--su
 audio { width: 100%; height: 40px; }
 video { width: 100%; max-height: 360px; border-radius: var(--radius-sm); background: #000; margin-top: 12px; }
 
-/* ---------- hear the difference */
-.demo { padding-top: 56px; padding-bottom: 56px; }
-.demo h2 { font-size: 26px; margin-bottom: 8px; }
-.demo-note { color: var(--muted); margin: 0 0 24px; max-width: 40em; }
-.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.clip { margin: 0; padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
-.clip figcaption { font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-.clip figcaption::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--music); }
-.clip.after { border-color: color-mix(in srgb, var(--voice) 45%, var(--line)); background: var(--voice-soft); }
-.clip.after figcaption::before { background: var(--voice); }
-
 /* ---------- how it works (a real sequence, so it is numbered) */
 .steps { padding-top: 56px; padding-bottom: 56px; border-top: 1px solid var(--line); }
 .steps h2, .faq h2 { font-size: 26px; margin-bottom: 28px; }
@@ -185,8 +174,7 @@ dialog p { margin: 0 0 10px; }
   .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 36px; padding-bottom: 48px; }
   h1 { max-width: 18ch; }
   .lede { font-size: 17px; }
-  .steps ol, .faq-grid, .demo-grid { grid-template-columns: 1fr; gap: 24px; }
-  .demo-grid { gap: 12px; }
+  .steps ol, .faq-grid { grid-template-columns: 1fr; gap: 24px; }
   .faq-grid { gap: 0; }
 }
 @media (max-width: 520px) {
@@ -197,7 +185,6 @@ dialog p { margin: 0 0 10px; }
   .lede { font-size: 16px; margin: 12px 0 0; }
   .facts { display: none; }               /* repeated in "How it works" below; keeps the tool on screen */
   .hero { padding-bottom: 32px; }
-  .demo { padding-top: 40px; padding-bottom: 40px; }
   .wave { height: 64px; margin-bottom: 12px; }
   .drop { padding: 20px 14px; }
   .name { font-size: 18px; }
@@ -240,16 +227,6 @@ h1 { background: linear-gradient(180deg, #ffffff 35%, #d6ccff 100%); -webkit-bac
 /* Steps: glowing rings */
 .steps li::before { background: var(--surface); box-shadow: 0 0 0 6px var(--voice-soft), 0 0 24px -4px rgba(122, 92, 255, .5); }
 
-/* Demo: a small meter that moves while its clip plays */
-.clip figcaption::before { display: none; }
-.meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-.meter i { width: 3px; height: 30%; border-radius: 2px; background: var(--music); }
-.clip.after .meter i { background: var(--voice); }
-.clip.playing .meter i { animation: meter .9s ease-in-out infinite alternate; }
-.clip.playing .meter i:nth-child(2) { animation-delay: -.3s; } .clip.playing .meter i:nth-child(3) { animation-delay: -.6s; } .clip.playing .meter i:nth-child(4) { animation-delay: -.15s; }
-@keyframes meter { from { height: 20%; } to { height: 100%; } }
-.clip { transition: box-shadow .3s, border-color .3s; }
-.clip.playing { box-shadow: 0 0 0 1px rgba(122, 92, 255, .35), 0 12px 32px -12px rgba(91, 63, 214, .45); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
